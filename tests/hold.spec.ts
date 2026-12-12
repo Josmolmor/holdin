@@ -2,8 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 const log = (page: Page) => page.evaluate(() => window.log)
 
+/** Where to press: scrolled into view first, since on Linux's larger fonts the fixture runs past the fold. */
+async function boxOf(page: Page, selector: string) {
+  await page.locator(selector).scrollIntoViewIfNeeded()
+  return (await page.locator(selector).boundingBox())!
+}
+
 async function press(page: Page, selector: string, ms: number) {
-  const box = (await page.locator(selector).boundingBox())!
+  const box = await boxOf(page, selector)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.waitForTimeout(ms)
@@ -78,7 +84,7 @@ test('the threshold counts towards the duration', async ({ page }) => {
       onComplete: () => ((window as any).t2 = performance.now()),
     })
   })
-  const box = (await page.locator('#btn').boundingBox())!
+  const box = await boxOf(page, '#btn')
   await page.mouse.move(box.x + 5, box.y + 5)
   // holdin swallows the real pointerdown before any page listener sees it, so
   // stamp the press time in the page right before pressing.
@@ -102,7 +108,7 @@ test('a full hold completes and replays the click once', async ({ page }) => {
 })
 
 test('feedback is drawn in a pseudo-element and removed afterwards', async ({ page }) => {
-  const box = (await page.locator('#pill').boundingBox())!
+  const box = await boxOf(page, '#pill')
   await page.mouse.move(box.x + 10, box.y + 10)
   await page.mouse.down()
   await page.waitForTimeout(250)
@@ -124,7 +130,7 @@ test('feedback is drawn in a pseudo-element and removed afterwards', async ({ pa
 })
 
 test('fill grows from the chosen edge', async ({ page }) => {
-  const box = (await page.locator('#up').boundingBox())!
+  const box = await boxOf(page, '#up')
   await page.mouse.move(box.x + 10, box.y + 10)
   await page.mouse.down()
   await page.waitForTimeout(400)
@@ -138,7 +144,7 @@ test('fill grows from the chosen edge', async ({ page }) => {
 })
 
 test('the ring starts tracing at the chosen edge', async ({ page }) => {
-  const box = (await page.locator('#ringb').boundingBox())!
+  const box = await boxOf(page, '#ringb')
   await page.mouse.move(box.x + 10, box.y + 10)
   await page.mouse.down()
   await page.waitForTimeout(200)
@@ -150,7 +156,7 @@ test('the ring starts tracing at the chosen edge', async ({ page }) => {
 })
 
 test('moving the pointer off the element cancels', async ({ page }) => {
-  const box = (await page.locator('#btn').boundingBox())!
+  const box = await boxOf(page, '#btn')
   await page.mouse.move(box.x + 5, box.y + 5)
   await page.mouse.down()
   await page.waitForTimeout(250)
@@ -205,7 +211,7 @@ test('components that act on pointerdown get it only on completion', async ({ pa
 })
 
 test('release mode delivers the real, trusted click on release', async ({ page }) => {
-  const box = (await page.locator('#release').boundingBox())!
+  const box = await boxOf(page, '#release')
   await page.mouse.move(box.x + 5, box.y + 5)
   await page.mouse.down()
   await page.waitForTimeout(600)
@@ -231,7 +237,7 @@ test('assistive clicks (detail 0) pass through', async ({ page }) => {
 })
 
 test('replaced elements get a top-layer overlay', async ({ page }) => {
-  const box = (await page.locator('#select').boundingBox())!
+  const box = await boxOf(page, '#select')
   await page.mouse.move(box.x + 5, box.y + 5)
   await page.mouse.down()
   await page.waitForTimeout(250)
@@ -245,7 +251,7 @@ test('a separate <label for> starts the hold on its control', async ({ page }) =
   await press(page, '#lcl', 100)
   await expect(page.locator('#lc')).not.toBeChecked()
   // Move within the label (well away from the checkbox) without canceling.
-  const box = (await page.locator('#lcl').boundingBox())!
+  const box = await boxOf(page, '#lcl')
   await page.mouse.move(box.x + 5, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2, { steps: 4 })
@@ -306,7 +312,7 @@ test.describe('touch', () => {
     await page.waitForTimeout(500)
     for (const f of await fills()) expect(f.shown).toBeLessThan(30)
     expect(await log(page)).toEqual([])
-    const box = (await page.locator('#btn').boundingBox())!
+    const box = await boxOf(page, '#btn')
     const cdp = await page.context().newCDPSession(page)
     const point = [{ x: box.x + 10, y: box.y + 10 }]
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point })
@@ -383,7 +389,7 @@ test.describe('variants', () => {
   })
 
   test('steps show progress in discrete stages', async ({ page }) => {
-    const box = (await page.locator('#stp').boundingBox())!
+    const box = await boxOf(page, '#stp')
     await page.evaluate(() => {
       const el = document.getElementById('stp')!
       ;(window as any).shown = new Set()
@@ -413,7 +419,7 @@ test.describe('variants', () => {
   })
 
   test('repeat keeps firing while held, and stops on release', async ({ page }) => {
-    const box = (await page.locator('#rep').boundingBox())!
+    const box = await boxOf(page, '#rep')
     await page.mouse.move(box.x + 10, box.y + 10)
     await page.mouse.down()
     await page.waitForTimeout(1300) // 400 ms hold, then repeats at 200, 160, 128… ms
@@ -426,7 +432,7 @@ test.describe('variants', () => {
   })
 
   test('cancel: snap removes the feedback at once', async ({ page }) => {
-    const box = (await page.locator('#snap').boundingBox())!
+    const box = await boxOf(page, '#snap')
     await page.mouse.move(box.x + 10, box.y + 10)
     await page.mouse.down()
     await page.waitForTimeout(400)
@@ -471,6 +477,8 @@ test.describe('state machine', () => {
     page.evaluate((opts) => (window as any).sm.update({ duration: 400, ...opts, onState: (s: string, p: string) => (window as any).states.push(`${p}>${s}`) }), o)
 
   test('a tap: pressing, then straight back', async ({ page }) => {
+    // A wide tap window, so a slow runner's delay between down and up still counts as a tap.
+    await reconfigure(page, { threshold: 400, duration: 1000 })
     await press(page, '#sm', 50)
     await page.waitForTimeout(300)
     const s = await states(page)
@@ -480,16 +488,16 @@ test.describe('state machine', () => {
   })
 
   test('a full hold: pressing → holding → finishing → idle, mirrored on data-hold-state', async ({ page }) => {
-    const box = (await page.locator('#sm').boundingBox())!
+    // A long hold, so a slow runner still reads it mid-way; then wait for the outcome, not a fixed time.
+    await reconfigure(page, { duration: 1500 })
+    const box = await boxOf(page, '#sm')
     await page.mouse.move(box.x + 10, box.y + 10)
     await page.mouse.down()
-    await page.waitForTimeout(250)
-    expect(await page.locator('#sm').getAttribute('data-hold-state')).toBe('holding')
+    await expect(page.locator('#sm')).toHaveAttribute('data-hold-state', 'holding')
     expect(await page.evaluate(() => (window as any).sm.state)).toBe('holding')
-    await page.waitForTimeout(400)
+    await expect.poll(() => states(page), { timeout: 4000 }).toContain('holding>finishing')
     await page.mouse.up()
-    await page.waitForTimeout(400)
-    expect(await states(page)).toEqual(['idle>pressing', 'pressing>holding', 'holding>finishing', 'finishing>idle'])
+    await expect.poll(() => states(page), { timeout: 4000 }).toEqual(['idle>pressing', 'pressing>holding', 'holding>finishing', 'finishing>idle'])
     expect(await page.evaluate(() => (window as any).sm.state)).toBe('idle')
   })
 
@@ -537,7 +545,7 @@ test.describe('state machine', () => {
 test('a frame painted without the animations shows nothing (no flash when a hold starts)', async ({ page }) => {
   // A GPU compositor can paint one frame before it picks up a new animation. The
   // feedback must be invisible at rest, so that frame can't flash a full fill.
-  const box = (await page.locator('#btn').boundingBox())!
+  const box = await boxOf(page, '#btn')
   await page.mouse.move(box.x + 10, box.y + 10)
   await page.mouse.down()
   await page.waitForTimeout(150)

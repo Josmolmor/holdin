@@ -3,6 +3,10 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
+  // Shared CI runners are slow and noisy, and these tests measure real time:
+  // retry a failure there, and report it as flaky rather than hiding it.
+  retries: process.env.CI ? 2 : 0,
+  forbidOnly: !!process.env.CI,
   use: { baseURL: 'http://localhost:5173' },
   webServer: {
     command: 'pnpm vite demo --port 5173 --strictPort',
