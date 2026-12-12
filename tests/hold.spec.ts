@@ -507,11 +507,18 @@ test.describe('state machine', () => {
     await page.waitForTimeout(500)
     expect(await states(page)).toEqual(['idle>pressing', 'pressing>holding', 'holding>rewinding', 'rewinding>idle'])
     // Press again while it is still rewinding: it picks back up.
+    // The rewind lasts at most ~200 ms, so the second press reuses the same
+    // spot straight away: re-measuring in between can outlast it on a slow runner.
     await page.evaluate(() => ((window as any).states = []))
-    await press(page, '#sm', 700)
-    await page.waitForTimeout(20)
-    await press(page, '#sm', 300)
-    expect(await states(page)).toContain('rewinding>holding')
+    const box = await boxOf(page, '#sm')
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(700)
+    await page.mouse.up()
+    await page.mouse.down()
+    await page.waitForTimeout(300)
+    await page.mouse.up()
+    await expect.poll(() => states(page)).toContain('rewinding>holding')
   })
 
   test('release mode: holding → armed → passing → finishing → idle', async ({ page }) => {
