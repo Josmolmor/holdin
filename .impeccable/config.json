@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "demo/headless.css"
+        ],
+        "createdAt": "2026-12-12T00:58:15.848Z",
+        "reason": "Hard-stop two-colour fill that shows hold progress in the headless demo, not a decorative gradient"
+      }
+    ]
+  }
+}

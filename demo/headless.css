@@ -1,0 +1,269 @@
+/* Headless gallery: every effect below reads only [data-hold] and --hold-p. */
+
+.hl {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.hl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.hl-card {
+  display: grid;
+  /* Title row, stage, then the code taking whatever height is left, so every
+     card's code starts right under its demo and the cards end level. */
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.hl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.hl-head h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hl-kind {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--stage);
+  color: var(--muted);
+  font: 500 0.6875rem/1.5 ui-monospace, Menlo, monospace;
+}
+
+.hl-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 168px;
+  background: var(--stage);
+  border-block: 1px solid var(--line);
+}
+
+/* The code is part of the card, not a box inside it: flush, filling the rest. */
+.hl-card .code {
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+}
+
+/* Short snippets: wrap long lines rather than hide them behind a scrollbar. */
+.hl-card .code pre {
+  height: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hl-stage button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hl-stage button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 1. Progress bar */
+.hl-pay {
+  position: relative;
+  width: min(240px, 100%);
+  height: 48px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+  transition: background-color 250ms ease;
+}
+
+.hl-pay .bar {
+  position: absolute;
+  inset: 0;
+  background: var(--success);
+  transform: scaleX(var(--hold-p));
+  transform-origin: left;
+}
+
+.hl-pay .label {
+  position: relative;
+}
+
+.hl-pay[data-confirmed] {
+  background: var(--success);
+  color: #fff;
+}
+
+/* 2. Ring around an icon */
+.hl-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-strong) inset;
+}
+
+.hl-mic svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.hl-mic circle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--hold-p));
+}
+
+.hl-mic .dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--danger);
+  transition: border-radius 200ms var(--ease-out), scale 200ms var(--ease-out);
+}
+
+.hl-mic[aria-pressed='true'] .dot {
+  border-radius: 5px;
+  scale: 0.9;
+}
+
+/* 3. Text that fills in */
+.hl-reveal {
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.hl-reveal span {
+  background: linear-gradient(90deg, var(--fg) calc(var(--hold-p) * 100%), var(--muted) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The result is a state, not progress: show it solid, whatever --hold-p does next. */
+.hl-reveal[data-confirmed] span {
+  background: none;
+  color: var(--success);
+}
+
+/* 4. Squeeze and glow */
+.hl-squeeze {
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 500;
+  transition: scale 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.hl-squeeze[data-hold='holding'] {
+  scale: calc(1 - var(--hold-p) * 0.05);
+  box-shadow: 0 0 0 calc(var(--hold-p) * 8px) rgb(220 38 38 / 0.35);
+  /* While held, follow --hold-p directly rather than easing towards it. */
+  transition: none;
+}
+
+/* 5. Icon that fills up */
+.hl-heart {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e11d48;
+}
+
+.hl-heart svg {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+
+.hl-heart path {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.hl-heart .outline {
+  fill: none;
+}
+
+.hl-heart .full {
+  fill: currentColor;
+  clip-path: inset(calc((1 - var(--hold-p)) * 100%) 0 0 0);
+}
+
+.hl-heart[data-liked] .full {
+  clip-path: inset(calc(var(--hold-p) * 100%) 0 0 0);
+}
+
+/* Just toggled: --hold-p is still 1 for the brief "done" state, which would read
+   as the opposite progress. Show the new state solid until it resets. */
+.hl-heart[data-liked][data-hold='done'] .full {
+  clip-path: none;
+}
+
+.hl-heart:not([data-liked])[data-hold='done'] .full {
+  clip-path: inset(100% 0 0 0);
+}
+
+/* 6. Countdown with onProgress */
+.hl-launch {
+  min-width: 200px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-squeeze[data-hold='holding'] {
+    scale: none;
+  }
+}
+
+/* A confirmed card rests until it resets: no hold starts underneath it. */
+.hl-card [aria-disabled='true'] {
+  cursor: default;
+}

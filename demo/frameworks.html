@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>holdit adapters fixture</title>
+    <style>
+      body { font: 16px system-ui; padding: 24px; display: grid; gap: 16px; justify-items: start; }
+      button { padding: 10px 16px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="vue"></div>
+    <button id="svelte">Svelte action</button>
+    <button id="svelte5">Svelte attachment</button>
+    <div id="solid"></div>
+    <hold-it id="wc-wrap" duration="400" feedback="ring"><button id="wc">Web component</button></hold-it>
+    <div id="react-broken"></div>
+    <div id="react-ok"></div>
+    <div id="auto-root">
+      <button id="auto" data-holdit data-holdit-duration="400">Auto</button>
+    </div>
+    <script type="module" src="./frameworks.ts"></script>
+  </body>
+</html>

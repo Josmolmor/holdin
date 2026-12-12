@@ -1,0 +1,793 @@
+.pg {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pg-body {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.pg-targets {
+  display: grid;
+  gap: 2px;
+  position: sticky;
+  top: 20px;
+}
+
+.pg-targets-list {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+.pg-targets-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04);
+  transform: translateY(calc(var(--i) * 36px));
+  transition: transform 220ms var(--ease-out);
+}
+
+.pg-targets button {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pg-targets button:hover {
+    color: var(--fg);
+  }
+}
+
+.pg-targets button[aria-pressed="true"] {
+  color: var(--fg);
+}
+
+@media (forced-colors: active) {
+  .pg-targets-thumb {
+    display: none;
+  }
+  .pg-targets button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.pg-center {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pg-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  /* Each dot sits in the middle of its tile, and `space` puts the first and
+     last tiles flush with the edges, spreading the remainder between them.
+     So the outer dots are the same distance (half a tile) from every side. */
+  background: radial-gradient(
+        circle at center,
+        var(--line) 1px,
+        transparent 1.5px
+      )
+      0 0 / 12px 12px space,
+    var(--stage);
+}
+
+.pg-stage-inner {
+  display: grid;
+  place-items: center;
+  animation: pg-in 220ms var(--ease-out);
+}
+
+@keyframes pg-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+.pg-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+}
+
+.pg-progress span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.pg-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.pg-link {
+  font-size: 1.0625rem;
+}
+
+.pg-panel {
+  display: grid;
+  gap: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  position: sticky;
+  top: 20px;
+}
+
+.pg-panel .pg-field {
+  display: grid;
+}
+
+.pg-panel input[type="range"] {
+  width: 100%;
+  accent-color: var(--fg);
+}
+
+.pg-swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* The swatch is a color sample, so it keeps its color in forced-colors mode. */
+.swatch span {
+  border: 1px solid rgb(127 127 127 / 0.3);
+  border-radius: 50%;
+  forced-color-adjust: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.swatch:active span {
+  transform: scale(0.96);
+}
+
+.swatch:has(input:checked) span {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+@media (max-width: 900px) {
+  .pg-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Horizontal strip: the trailing fade signals more items past the edge,
+     and the end padding lets the last one scroll clear of it. */
+  .pg-targets {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    padding-inline-end: 32px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    scrollbar-width: none;
+  }
+  .pg-targets button {
+    flex: none;
+  }
+  .pg-targets button[aria-pressed="true"] {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04);
+  }
+  .pg-targets-thumb {
+    display: none;
+  }
+  .pg-targets-list {
+    display: flex;
+  }
+  .pg-panel {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-stage-inner,
+  .pg-timeline li:last-child:not(.pg-timeline-empty) {
+    animation-name: fade;
+  }
+  .pg-targets-thumb {
+    transition-duration: 0ms;
+  }
+}
+
+/* ---------- Timeline: the hold's state machine, as it runs ---------- */
+
+.pg-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 0.75rem/1 ui-monospace, Menlo, monospace;
+}
+
+.pg-timeline li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.pg-timeline li:last-child:not(.pg-timeline-empty) {
+  animation: pg-step-in 180ms var(--ease-out);
+}
+
+@keyframes pg-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+.pg-timeline li + li::before {
+  content: "→";
+  margin-inline: -2px 4px;
+  color: var(--muted);
+}
+
+.pg-timeline .num {
+  color: var(--muted);
+}
+
+.pg-timeline li[data-kind="holding"],
+.pg-timeline li[data-kind="armed"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.pg-timeline li[data-kind="finishing"],
+.pg-timeline li[data-kind="repeating"],
+.pg-timeline li[data-kind="passing"] {
+  border-color: color-mix(in srgb, var(--success) 50%, var(--line));
+}
+
+.pg-timeline li[data-kind="rewinding"] {
+  border-color: color-mix(in srgb, #d97706 50%, var(--line));
+}
+
+.pg-timeline li[data-kind="action"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+.pg-timeline li[data-kind="action"] .num {
+  color: color-mix(in srgb, var(--bg) 65%, transparent);
+}
+
+.pg-timeline .pg-timeline-empty {
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+
+/* ---------- Panel: grouped into Look, Timing and Behavior ---------- */
+
+.pg-panel {
+  gap: 0;
+  padding: 0;
+}
+
+.pg-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pg-panel-head h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pg-reset {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 150ms ease, opacity 150ms ease;
+}
+
+.pg-reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pg-reset:not(:disabled):hover {
+    color: var(--fg);
+  }
+}
+
+.pg-group {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.pg-group + .pg-group {
+  border-top: 1px solid var(--line);
+}
+
+.pg-group h4 {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pg-field {
+  display: grid;
+}
+
+.pg-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--fg);
+}
+
+.pg-field input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pg-field:has(input:disabled) .num {
+  color: var(--subtle);
+}
+
+/* Feedback tiles: each with a miniature of its style */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 150ms ease, color 150ms ease,
+    background-color 150ms ease;
+}
+
+.tile input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.tile:has(input:checked) {
+  border-color: var(--fg);
+  color: var(--fg);
+  background: var(--stage);
+}
+
+.tile:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:not(:has(input:checked)):hover {
+    color: var(--fg);
+  }
+}
+
+@media (forced-colors: active) {
+  .tile:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* A 30 × 14 pill showing each style at about 60% progress. */
+.mini {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+
+.mini[data-fx="fill"] {
+  background: linear-gradient(90deg, var(--fg) 60%, var(--line-strong) 0);
+}
+
+.mini[data-fx="ring"] {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--fg);
+  clip-path: inset(-4px 40% -4px -4px);
+}
+
+.mini[data-fx="border"] {
+  background: var(--line-strong);
+  box-shadow: inset 0 0 0 2px var(--fg);
+  clip-path: inset(0 40% 0 0 round 4px);
+}
+
+.mini[data-fx="underline"] {
+  background: none;
+  border-bottom: 2px solid var(--line-strong);
+  border-radius: 0;
+  height: 10px;
+  margin-top: 4px;
+  box-shadow: inset 18px -2px 0 -0px transparent;
+  background: linear-gradient(var(--fg), var(--fg)) left bottom / 60% 2px
+    no-repeat;
+}
+
+.mini[data-fx="glow"] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 25%, transparent);
+  scale: 0.92;
+}
+
+.mini[data-fx="text"] {
+  width: auto;
+  height: 14px;
+  background: none;
+  font: 700 0.75rem/14px ui-sans-serif, system-ui, sans-serif;
+  color: var(--line-strong);
+}
+
+.mini[data-fx="text"]::before {
+  content: "Aa";
+  background: linear-gradient(90deg, var(--fg) 60%, var(--line-strong) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mini[data-fx="none"] {
+  background: none;
+  border: 1.5px dashed var(--line-strong);
+}
+
+/* Direction pad: a cross of edges around the press point */
+.pad {
+  display: grid;
+  grid-template: repeat(3, 32px) / repeat(3, 32px);
+  gap: 4px;
+  justify-content: start;
+}
+
+.pad label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.pad .pad-top {
+  grid-area: 1 / 2;
+}
+.pad .pad-left {
+  grid-area: 2 / 1;
+}
+.pad .pad-pointer {
+  grid-area: 2 / 2;
+  border-radius: 50%;
+}
+.pad .pad-right {
+  grid-area: 2 / 3;
+}
+.pad .pad-bottom {
+  grid-area: 3 / 2;
+}
+
+.pad svg {
+  display: block;
+}
+
+.pad input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.pad label:has(input:checked) {
+  border-color: var(--fg);
+  color: var(--fg);
+  background: var(--stage);
+}
+
+.pad label:has(input:disabled) {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pad label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  .pad label:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Toggles: one control language for on/off options */
+.pg-toggles {
+  display: grid;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.toggle-text {
+  display: grid;
+}
+
+.toggle-text .field-help {
+  margin: 1px 0 0;
+}
+
+.toggle-input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.toggle-input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform 200ms var(--ease-out);
+}
+
+.toggle-input:checked {
+  background: var(--fg);
+}
+
+.toggle-input:checked::before {
+  transform: translateX(12px);
+  background: var(--bg);
+}
+
+.toggle-input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toggle:has(.toggle-input:disabled) {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+.toggle-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .toggle-input {
+    border: 1px solid CanvasText;
+  }
+  .toggle-input:checked::before {
+    background: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-input::before {
+    transition-duration: 0ms;
+  }
+}
+
+.swatch .swatch-auto {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pad label:not(:has(input:checked, input:disabled)):hover {
+    color: var(--fg);
+  }
+}
+
+/* Custom curve editor */
+.bezier {
+  display: grid;
+  gap: 8px;
+}
+
+.bezier svg {
+  width: 100%;
+  max-width: 220px;
+  justify-self: center;
+  aspect-ratio: 1;
+  overflow: visible;
+  touch-action: none;
+  cursor: crosshair;
+  margin-top: -10px;
+}
+
+.bezier-frame {
+  fill: var(--stage);
+  stroke: var(--line);
+  stroke-width: 0.75;
+}
+
+.bezier-linear {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 2;
+}
+
+.bezier-arm {
+  stroke: var(--muted);
+  stroke-width: 0.75;
+}
+
+.bezier-curve {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bezier svg:active,
+.bezier svg:active .bezier-handle {
+  cursor: grabbing;
+}
+
+.bezier svg {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bezier-handle {
+  fill: var(--surface);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  cursor: grab;
+  outline: none;
+}
+
+.bezier-handle:focus-visible {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.bezier-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font: 0.75rem/1 ui-monospace, Menlo, monospace;
+}
+
+.bezier-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.bezier-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}

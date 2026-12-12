@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>holdit test fixture</title>
+    <style>
+      body { font: 16px system-ui; padding: 24px; display: grid; gap: 12px; justify-items: start; }
+      button, a, summary, select { padding: 10px 16px; border-radius: 8px; }
+      #pill { border-radius: 999px; background: #111; color: #fff; border: 0; }
+    </style>
+  </head>
+  <body>
+    <button id="btn">Plain button</button>
+    <button id="pill">Pill</button>
+    <a id="link" href="#linked">Link</a>
+    <label><input id="check" type="checkbox" /> Checkbox</label>
+    <details id="details"><summary id="summary">Details</summary><p>Body</p></details>
+    <button id="pd">Opens on pointerdown</button>
+    <button id="release">Release mode</button>
+    <div id="custom" tabindex="0" style="padding: 10px; border: 1px solid">Custom action (no replay)</div>
+    <select id="select"><option>One</option><option>Two</option></select>
+    <button id="off">Hold disabled</button>
+    <div><input id="lc" type="checkbox" /> <label for="lc" id="lcl" style="display: inline-block; padding: 10px 40px">Separate label</label></div>
+    <button id="prog">Progress</button>
+    <button id="up" style="height: 60px">Bottom to top</button>
+    <button id="ringb">Ring from bottom</button>
+    <button id="ptr" style="width: 200px; height: 60px">From the press point</button>
+    <a id="ul" href="#ul">Underline link</a>
+    <button id="bd">Border trace</button>
+    <button id="gl" style="background: #dc2626; color: #fff; border: 0">Glow</button>
+    <button id="tx">Text fill</button>
+    <button id="tx2"><b>Rich</b> label</button>
+    <button id="stp" style="width: 200px">Steps</button>
+    <button id="rep">Repeat</button>
+    <button id="snap">Snap</button>
+    <button id="chk" style="background: #111; color: #fff">Check</button>
+    <button id="flash">Flash</button>
+    <button id="heavy" style="width: 200px">Heavy</button>
+    <button id="cfg">Configured</button>
+    <button id="sm" style="width: 200px">State machine</button>
+    <div style="height: 2000px"></div>
+    <script type="module" src="./fixture.ts"></script>
+  </body>
+</html>

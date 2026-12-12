@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; width: 1200px; height: 630px; padding: 72px 80px;
+        display: grid; grid-template-rows: auto 1fr auto;
+        background: #fbfbfa; color: #18181b;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .brand { justify-self: start; position: relative; padding-bottom: 8px; font-size: 34px; font-weight: 650; letter-spacing: -0.04em; line-height: 1; }
+      .brand::before, .brand::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #d6d6d2; }
+      .brand::after { background: #18181b; transform-origin: left; transform: scaleX(0.65); }
+      h1 { align-self: center; margin: 0; font-size: 92px; line-height: 1.02; letter-spacing: -0.045em; font-weight: 650; }
+      .foot { display: flex; justify-content: space-between; align-items: center; gap: 48px; font-size: 26px; color: #6b6b73; }
+      .foot > span:first-child { text-wrap: balance; }
+      .cmd { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 18px; padding: 16px 18px 16px 26px; border: 1.5px solid #e7e7e4; border-radius: 18px; background: #fff; color: #18181b; font: 26px ui-monospace, Menlo, monospace; }
+      .copy { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #d6d6d2; }
+      /* A hold in progress: the ring around the copy button, two-thirds traced. */
+      .copy::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; padding: 3px;
+        background: conic-gradient(#18181b 0 66%, transparent 0);
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    </style>
+  </head>
+  <body>
+    <div class="brand">holdit</div>
+    <h1>Hold to interact,<br />for any element.</h1>
+    <div class="foot">
+      <span>Press-and-hold for any button, link or control. 4&nbsp;kB, no dependencies.</span>
+      <span class="cmd">npm i holdit <span class="copy"></span></span>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+# holdit
+
+> Turn any element (button, link, menu trigger, checkbox, form control) into a press-and-hold interaction. The progress feedback adapts to the element on its own. TypeScript, ESM only, zero dependencies, about 4 kB brotli. Adapters for React, Vue, Svelte and Solid, plus HTML attributes and a web component.
+
+Install: `npm i holdit` (or `pnpm add holdit`, `yarn add holdit`, `bun add holdit`). Requires Chrome or Edge 117+, Safari 17.4+, Firefox 128+.
+
+How it works: one capture-phase listener on `window` blocks the press on registered elements and replays the original events (pointer, mouse, click, or keys) when the hold completes, so the element's own handlers run unchanged. Holding Space or Enter works too. Clicks from assistive technology pass through by default.
+
+## Usage
+
+- React 18+: `import { Hold } from 'holdit/react'`, then `<Hold><button onClick={remove}>Delete</button></Hold>`. The child must pass its `ref` to a DOM element (React 18: `forwardRef`). In the Next.js App Router the file needs `'use client'`. Hook: `useHold(options)` returns a ref.
+- Vue 3.3+: `import { vHold } from 'holdit/vue'`, then `<button v-hold @click="remove">`.
+- Svelte 5: `import { hold } from 'holdit/svelte'`, then `<button use:hold onclick={remove}>`.
+- Solid 2: `import { hold } from 'holdit/solid'`, then `<button ref={hold()} onClick={remove}>`.
+- HTML, no build step: `<button data-holdit onclick="...">` and `import { auto } from 'https://esm.sh/holdit/auto'; auto()`. Options as attributes: `data-holdit-duration="1000"`. Or the `<hold-it>` element from `holdit/element`.
+- Plain JavaScript: `import { hold } from 'holdit'; const controller = hold(element, options)`; `controller.destroy()` removes it.
+
+## Options
+
+- `duration` (ms, default 800), `threshold` (tap window, default 120 ms)
+- `feedback`: `'fill'` (default), `'ring'`, `'border'`, `'none'` (headless: style `[data-hold]` and the `--hold-p` variable, 0 to 1), or a style object from `holdit/extras`: `underline`, `glow`, `text`
+- `from`: `'left' | 'right' | 'top' | 'bottom' | 'pointer'` where the progress starts
+- `offset`: gap in px for `ring` and `underline`
+- `easing`: `'linear'`, `'heavy'` or any CSS easing such as `cubic-bezier(...)`; `steps`: number of discrete stages
+- `trigger`: `'complete'` (default) or `'release'` (deliver on letting go, with trusted events)
+- `done`: `'fade'`, `'flash'` or `check` from extras; `cancel`: `'rewind'` or `'snap'`
+- `repeat`, `haptics`, `sound`, `color`, `replay`, `disabled`, `allowAssistiveClick`, `label` (the `aria-description`)
+- Callbacks: `onStart`, `onProgress`, `onCancel`, `onComplete`, `onRepeat`, `onState`
+
+Some options only pair with others, and the TypeScript types reject combinations that would do nothing: `from: 'pointer'` needs `fill` or `text`; `none` takes no `from` and no `done: 'flash'`; `glow` takes no `from`; `offset` needs `ring` or `underline`; `repeat` needs `trigger: 'complete'`. Elements that are `disabled` or `aria-disabled="true"` start no hold.
+
+## Docs
+
+- [Full documentation](/llms-full.txt): the README, with every option, theming variables, the state machine, custom feedback styles and troubleshooting
+- [Landing page and playground](/): try every option and copy the generated code
