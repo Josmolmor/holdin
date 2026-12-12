@@ -14,9 +14,7 @@
 | `pnpm dev` | Demo and landing page on `http://localhost:5173` |
 | `node scripts/render-assets.mjs` | Re-render `demo/public/og.png` and `apple-touch-icon.png` after changing `scripts/og.html` or `favicon.svg` |
 
-Done means: `typecheck`, `build`, `size` and `test` pass.
-
-Releasing: `npm version patch|minor|major`, then `git push --follow-tags`. The tag runs `.github/workflows/release.yml`, which tests, publishes to npm (trusted publishing, no token) and creates the matching GitHub release. Never run `npm publish` by hand. Run `test:matrix` when touching drawing, completion or cancel code.
+Done means: `typecheck`, `build`, `size` and `test` pass. Run `test:matrix` when touching drawing, completion or cancel code.
 
 ## Layout
 
@@ -35,3 +33,11 @@ Releasing: `npm version patch|minor|major`, then `git push --follow-tags`. The t
 - **State:** a new phase means a new state in `machine.ts` with its moves in `NEXT`, a `COARSE` value and a test in the `state machine` group of `tests/hold.spec.ts`.
 - **Demo state:** timed states use `useTimed` (`demo/machines.ts`); the playground's settings go through `normalize()`, which mirrors the type-level pairing rules.
 - **Feedback drawing** stays in the host's `::after` (or an overlay for replaced elements); never insert nodes into the user's component.
+
+## Shipping
+
+- **Name:** the package, brand and repo are `holdin` (renamed from `holdit`: npm rejected that as too similar to `hold-it`). The local folder may still be called `holdit`.
+- **Releases** come only from version tags. Bump with `npm version patch|minor|major` (it edits `package.json`, commits and tags `vX.Y.Z`), then `git push --follow-tags`. The tag runs `.github/workflows/release.yml`: it checks the tag matches `package.json`, runs the tests, publishes to npm through trusted publishing (no token, with provenance) and creates the GitHub release with generated notes. Never run `npm publish` by hand, never move or reuse a tag, and never publish a version that is already on npm. Pick the bump by semver: `patch` for fixes, `minor` for new options or features, `major` for breaking changes (0.x: breaking changes go in `minor`).
+- **Site:** every push to `main` deploys the landing page to https://holdin.molina.digital (Vercel project `holdit`, config in `vercel.json`); holdit.molina.digital redirects there. URL-based metadata comes from `package.json` `homepage`.
+- **CI** (`.github/workflows/ci.yml`) runs `check` (typecheck, build, size, test) and `matrix` on every push and pull request. Playwright retries failures twice on CI only; a test that needs retries locally is broken, not flaky.
+
