@@ -27,7 +27,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it writes an .npmrc with a placeholder token, which
+          # npm would try instead of trusted publishing.
 
       - name: The tag matches package.json
         run: |

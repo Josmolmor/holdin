@@ -6,10 +6,10 @@
   "homepage": "https://holdin.molina.digital",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/josmolmor/holdin.git"
+    "url": "git+https://github.com/Josmolmor/holdin.git"
   },
   "bugs": {
-    "url": "https://github.com/josmolmor/holdin/issues"
+    "url": "https://github.com/Josmolmor/holdin/issues"
   },
   "type": "module",
   "sideEffects": false,
