@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Turn any button, link, menu trigger or control into a hold-to-activate interaction, with progress feedback that adapts to the element.",
   "license": "MIT",
+  "homepage": "https://holdit.molina.digital",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/josmolmor/holdit.git"
