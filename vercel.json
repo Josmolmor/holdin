@@ -26,14 +26,25 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
           "value": "holdit.molina.digital"
         }
       ],
-      "destination": "https://holdin.molina.digital/:path*",
+      "destination": "https://holdin.molina.digital/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "holdit.molina.digital"
+        }
+      ],
+      "destination": "https://holdin.molina.digital/:path+",
       "permanent": true
     }
   ]
