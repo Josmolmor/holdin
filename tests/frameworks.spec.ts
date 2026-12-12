@@ -66,7 +66,7 @@ test('HTML auto mode: attributes, events, late elements and stopping', async ({ 
   await press(page, '#auto', 600)
   expect(await log(page)).toContain('holdcomplete:auto')
   // Attribute change is picked up.
-  await page.locator('#auto').evaluate((el) => el.setAttribute('data-holdit-duration', '1500'))
+  await page.locator('#auto').evaluate((el) => el.setAttribute('data-holdin-duration', '1500'))
   await page.waitForTimeout(50)
   await press(page, '#auto', 600)
   expect((await log(page)).filter((x) => x === 'click:auto')).toHaveLength(1)
@@ -78,14 +78,14 @@ test('HTML auto mode: attributes, events, late elements and stopping', async ({ 
   await press(page, '#auto2', 600)
   expect(await log(page)).toContain('click:auto2')
   // Removing the attribute, then stopping, undoes everything.
-  await page.locator('#auto2').evaluate((el) => el.removeAttribute('data-holdit'))
+  await page.locator('#auto2').evaluate((el) => el.removeAttribute('data-holdin'))
   await page.waitForTimeout(50)
   expect(await page.locator('#auto2').getAttribute('data-hold')).toBeNull()
   await call(page, 'stopAuto')
   expect(await page.locator('#auto').getAttribute('data-hold')).toBeNull()
 })
 
-test('Web component: <hold-it> holds its child and emits events', async ({ page }) => {
+test('Web component: <hold-in> holds its child and emits events', async ({ page }) => {
   await press(page, '#wc', 60)
   expect(await log(page)).not.toContain('click:wc')
   await press(page, '#wc', 600)
@@ -106,7 +106,7 @@ test('Web component: <hold-it> holds its child and emits events', async ({ page 
 test('React: a child that swallows its ref gets a clear warning; a native element does not', async ({ page }) => {
   await page.waitForTimeout(200)
   const warnings = await page.evaluate(() => (window as any).reactWarnings as string[])
-  const ours = warnings.filter((w) => w.startsWith('holdit:'))
+  const ours = warnings.filter((w) => w.startsWith('holdin:'))
   expect(ours).toHaveLength(1)
   expect(ours[0]).toContain('forwardRef')
   expect(await page.locator('#react-ok-btn').getAttribute('data-hold')).toBe('idle')

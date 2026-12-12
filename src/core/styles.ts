@@ -2,7 +2,7 @@
 // pseudo-element of the held element, so it follows the element's shape,
 // transforms, scrolling and layout without any extra DOM in the component.
 // Hosts that cannot carry a pseudo-element get a top-layer overlay instead,
-// which uses the same rules. Extra styles (holdit/extras) add their own CSS
+// which uses the same rules. Extra styles (holdin/extras) add their own CSS
 // here the first time they're used.
 const CSS =
   '@property --hold-p{syntax:"<number>";inherits:true;initial-value:0}' +
@@ -25,7 +25,7 @@ let sheet: HTMLStyleElement | undefined
 export function injectStyles(): void {
   if (sheet) return
   sheet = document.createElement('style')
-  sheet.setAttribute('data-holdit', '')
+  sheet.setAttribute('data-holdin', '')
   sheet.textContent = CSS
   document.head.append(sheet)
 }

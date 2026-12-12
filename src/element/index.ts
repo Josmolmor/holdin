@@ -1,8 +1,8 @@
-import { hold, type HoldController } from 'holdit'
+import { hold, type HoldController } from 'holdin'
 import { ATTRS, optionsFrom } from '../shared/attrs'
 
 /**
- * Registers `<hold-it>`, a wrapper element that makes its first child
+ * Registers `<hold-in>`, a wrapper element that makes its first child
  * hold-to-activate. Options are plain attributes (`duration="900"`,
  * `feedback="ring"`); lifecycle arrives as `holdstart`, `holdcancel`,
  * `holdcomplete` and `holdrepeat` events on the wrapper. The wrapper uses
@@ -10,9 +10,9 @@ import { ATTRS, optionsFrom } from '../shared/attrs'
  *
  * @example
  * define()
- * // <hold-it duration="900"><button>Delete</button></hold-it>
+ * // <hold-in duration="900"><button>Delete</button></hold-in>
  */
-export function define(name = 'hold-it'): void {
+export function define(name = 'hold-in'): void {
   if (customElements.get(name)) return
   customElements.define(
     name,
@@ -55,4 +55,4 @@ export function define(name = 'hold-it'): void {
   )
 }
 
-export type { HoldController, HoldFeedback, HoldOptions } from 'holdit'
+export type { HoldController, HoldFeedback, HoldOptions } from 'holdin'

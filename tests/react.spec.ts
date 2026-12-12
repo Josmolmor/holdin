@@ -35,14 +35,14 @@ test('the playground fill grows from the chosen edge', async ({ page }) => {
 test('the hero install: pick a package manager, hold the copy button to copy', async ({ page, context, browserName }) => {
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.getByRole('tab', { name: 'pnpm' }).click()
-  await expect(page.locator('.pm-row code')).toHaveText('pnpm add holdit')
+  await expect(page.locator('.pm-row code')).toHaveText('pnpm add holdin')
   const box = page.locator('.pm-box')
   await press(page, '.pm-copy', 150)
   await expect(box).toHaveAttribute('data-state', 'idle')
   await press(page, '.pm-copy', 900)
   await expect(box).toHaveAttribute('data-state', 'copied')
   await expect(page.locator('.hero-install .hint')).toHaveText('Copied to your clipboard')
-  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add holdit')
+  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add holdin')
 })
 
 test('the hero install copies with a keyboard hold on the copy button', async ({ page }) => {
@@ -59,7 +59,7 @@ test('every usage tab is a complete snippet with its requirements', async ({ pag
     ['Vue', 'v-hold', 'Vue 3.3+'],
     ['Svelte', 'use:hold', 'Svelte 5'],
     ['Solid', 'ref={hold()}', 'Solid 2'],
-    ['HTML', 'https://esm.sh/holdit/auto', 'No build step'],
+    ['HTML', 'https://esm.sh/holdin/auto', 'No build step'],
     ['JS', 'hold(button)', 'Any framework'],
   ] as const) {
     await page.locator('.usage').getByRole('radio', { name: tab }).check()

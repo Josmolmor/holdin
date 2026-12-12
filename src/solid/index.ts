@@ -1,5 +1,5 @@
 import { createEffect, onCleanup } from 'solid-js'
-import { hold as core, type HoldController, type HoldOptions } from 'holdit'
+import { hold as core, type HoldController, type HoldOptions } from 'holdin'
 
 /**
  * Solid 2 ref directive. Pass options, or an accessor so they stay reactive.
@@ -22,4 +22,4 @@ export function hold(options: HoldOptions | (() => HoldOptions) = {}) {
   }
 }
 
-export type { HoldController, HoldFeedback, HoldOptions } from 'holdit'
+export type { HoldController, HoldFeedback, HoldOptions } from 'holdin'

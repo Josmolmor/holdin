@@ -54,13 +54,13 @@ const registry = new Map<string, Feedback<string> | DoneEffect>()
 
 /**
  * Make feedback styles and completion effects available by name, for options
- * that arrive as strings (HTML attributes, `holdit/auto`, `<hold-it>`).
+ * that arrive as strings (HTML attributes, `holdin/auto`, `<hold-in>`).
  * Passing the object itself as an option registers it too.
  *
  * @example
- * import { register } from 'holdit'
- * import { glow, check } from 'holdit/extras'
- * register(glow, check) // now data-holdit-feedback="glow" works
+ * import { register } from 'holdin'
+ * import { glow, check } from 'holdin/extras'
+ * register(glow, check) // now data-holdin-feedback="glow" works
  */
 export function register(...items: (Feedback<string> | DoneEffect)[]): void {
   for (const item of items) registry.set(item.name, item)

@@ -1,4 +1,4 @@
-import { hold as core, type HoldOptions } from 'holdit'
+import { hold as core, type HoldOptions } from 'holdin'
 
 /**
  * Svelte action: `use:hold`. Svelte calls `update` when the options change
@@ -12,16 +12,16 @@ export function hold(el: HTMLElement, options: HoldOptions = {}) {
 }
 
 /**
- * Svelte 5 attachment: `{@attach holdit(options)}`. Re-runs when the options change.
+ * Svelte 5 attachment: `{@attach holdin(options)}`. Re-runs when the options change.
  *
  * @example
- * <button {@attach holdit({ duration: 1000 })} onclick={remove}>Delete</button>
+ * <button {@attach holdin({ duration: 1000 })} onclick={remove}>Delete</button>
  */
-export function holdit(options: HoldOptions = {}) {
+export function holdin(options: HoldOptions = {}) {
   return (el: HTMLElement) => {
     const ctrl = core(el, options)
     return () => ctrl.destroy()
   }
 }
 
-export type { HoldController, HoldFeedback, HoldOptions } from 'holdit'
+export type { HoldController, HoldFeedback, HoldOptions } from 'holdin'

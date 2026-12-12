@@ -1,4 +1,4 @@
-# holdit
+# holdin
 
 Turn any button, link, menu trigger or form control into a **press-and-hold** interaction. The component doesn't need to change.
 
@@ -8,7 +8,7 @@ Turn any button, link, menu trigger or form control into a **press-and-hold** in
 - **Pointer, touch and keyboard.** Hold Enter or Space; Escape cancels. Mobile long-press menus and text selection are suppressed.
 
 ```sh
-npm i holdit      # or: pnpm add holdit · yarn add holdit · bun add holdit
+npm i holdin      # or: pnpm add holdin · yarn add holdin · bun add holdin
 ```
 
 **Requirements:** React 18+, Vue 3.3+, Svelte 4 or 5, Solid 2, or no framework at all. Browsers from 2024 on (Chrome and Edge 117+, Safari 17.4+, Firefox 128+): it uses the Popover API, `@property` and Web Animations.
@@ -20,7 +20,7 @@ Every example below is a complete file: paste it and it works. No options are ne
 ```tsx
 'use client' // Next.js App Router only: the button has a click handler
 
-import { Hold } from 'holdit/react'
+import { Hold } from 'holdin/react'
 
 export function DeleteProject() {
   return (
@@ -55,7 +55,7 @@ return <button ref={ref} onClick={archive}>Archive</button>
 
 ```vue
 <script setup>
-import { vHold } from 'holdit/vue'
+import { vHold } from 'holdin/vue'
 </script>
 
 <template>
@@ -70,14 +70,14 @@ Outside `<script setup>`, register it with `app.directive('hold', vHold)`.
 
 ```svelte
 <script>
-  import { hold, holdit } from 'holdit/svelte'
+  import { hold, holdin } from 'holdin/svelte'
 </script>
 
 <!-- Action -->
 <button use:hold={{ duration: 900 }} onclick={deleteProject}>Delete project</button>
 
 <!-- Svelte 5 attachment -->
-<button {@attach holdit({ duration: 900 })} onclick={deleteProject}>Delete project</button>
+<button {@attach holdin({ duration: 900 })} onclick={deleteProject}>Delete project</button>
 ```
 
 ## Solid
@@ -85,7 +85,7 @@ Outside `<script setup>`, register it with `app.directive('hold', vHold)`.
 Solid 2 ref directive. Pass an accessor to keep the options reactive:
 
 ```tsx
-import { hold } from 'holdit/solid'
+import { hold } from 'holdin/solid'
 
 <button ref={hold({ duration: 900 })} onClick={deleteProject}>Delete project</button>
 <button ref={hold(() => ({ duration: duration() }))} onClick={deleteProject}>Reactive</button>
@@ -93,40 +93,40 @@ import { hold } from 'holdit/solid'
 
 ## Plain HTML
 
-No build step and no per-element JavaScript: mark elements with `data-holdit`, and set options with `data-holdit-*` attributes. `auto()` also picks up elements added later (htmx, server-rendered fragments).
+No build step and no per-element JavaScript: mark elements with `data-holdin`, and set options with `data-holdin-*` attributes. `auto()` also picks up elements added later (htmx, server-rendered fragments).
 
 ```html
-<button data-holdit data-holdit-duration="900" onclick="alert('Project deleted')">Delete project</button>
+<button data-holdin data-holdin-duration="900" onclick="alert('Project deleted')">Delete project</button>
 
 <script type="module">
-  // No bundler: load from a CDN. With one, import from 'holdit/auto' instead.
-  import { auto } from 'https://esm.sh/holdit/auto'
+  // No bundler: load from a CDN. With one, import from 'holdin/auto' instead.
+  import { auto } from 'https://esm.sh/holdin/auto'
   const stop = auto()
   document.addEventListener('holdcomplete', (e) => console.log('held', e.target))
 </script>
 ```
 
-Lifecycle arrives as `holdstart`, `holdcancel`, `holdcomplete` and `holdrepeat` DOM events. To use extra styles by name (`data-holdit-feedback="glow"`), register them first; see *Extras*.
+Lifecycle arrives as `holdstart`, `holdcancel`, `holdcomplete` and `holdrepeat` DOM events. To use extra styles by name (`data-holdin-feedback="glow"`), register them first; see *Extras*.
 
 ## Web component
 
-For frameworks without an adapter, or markup you don't control: `<hold-it>` makes its first child hold-to-activate. Options are plain attributes, and lifecycle arrives as `holdstart`, `holdcancel`, `holdcomplete` and `holdrepeat` events on the wrapper. It uses `display: contents`, so it doesn't affect layout.
+For frameworks without an adapter, or markup you don't control: `<hold-in>` makes its first child hold-to-activate. Options are plain attributes, and lifecycle arrives as `holdstart`, `holdcancel`, `holdcomplete` and `holdrepeat` events on the wrapper. It uses `display: contents`, so it doesn't affect layout.
 
 ```html
-<hold-it duration="900" feedback="ring" done="check">
+<hold-in duration="900" feedback="ring" done="check">
   <button>Delete project</button>
-</hold-it>
+</hold-in>
 
 <script type="module">
-  import { define } from 'holdit/element'
-  define() // registers <hold-it>; pass a name to use another tag
+  import { define } from 'holdin/element'
+  define() // registers <hold-in>; pass a name to use another tag
 </script>
 ```
 
 ## Vanilla
 
 ```ts
-import { hold } from 'holdit'
+import { hold } from 'holdin'
 
 const ctrl = hold(document.querySelector('#delete')!, { duration: 1000 })
 ctrl.update({ duration: 600 }) // change options
@@ -139,13 +139,13 @@ ctrl.destroy() // undo everything
 | --- | --- | --- |
 | `duration` | `800` | How long to hold, in ms. |
 | `threshold` | `120` | The tap window, in ms. Progress starts at the press but fades in over this time, so a tap leaves only a faint shimmer and a hold shows its real progress from the first frame. `onStart` and `onCancel` fire only for presses longer than this. |
-| `feedback` | `'fill'` | `'fill'`: a translucent wipe. `'ring'`: a trace just outside the outline. `'border'`: the same trace inside the edge, never clipped by a parent. `'none'`: no visuals (see *Styling it yourself*). More styles, `underline`, `glow` and `text`, are imported from `holdit/extras` (see *Extras*). |
+| `feedback` | `'fill'` | `'fill'`: a translucent wipe. `'ring'`: a trace just outside the outline. `'border'`: the same trace inside the edge, never clipped by a parent. `'none'`: no visuals (see *Styling it yourself*). More styles, `underline`, `glow` and `text`, are imported from `holdin/extras` (see *Extras*). |
 | `from` | see right | Where the progress starts. `fill` grows from `'left'`, `'right'`, `'top'` or `'bottom'` (default: the reading start), or `'pointer'`: a circle spreading from where the press landed. `ring` and `border` start tracing at an edge and run clockwise (default: `'top'`). Extra styles declare the directions they support. |
 | `easing` | `'linear'` | Progress curve. `'heavy'` starts slow and speeds up, for a weightier feel; any CSS easing works. The hold still takes exactly `duration`. |
 | `steps` | | Show the progress in this many discrete stages, for staged confirmation. |
 | `trigger` | `'complete'` | `'complete'` fires when the hold finishes. `'release'` waits for the user to let go and passes the real, trusted pointer up and click through. |
 | `repeat` | `false` | Keep firing while still held after completing, faster each time (down to 60 ms), like a stepper's + button. `true` starts at 400 ms between repeats; a number sets that first gap. |
-| `done` | `'fade'` | Completion effect: `'fade'`, `'flash'` (a visible pulse before fading), or an effect such as `check` from `holdit/extras`. |
+| `done` | `'fade'` | Completion effect: `'fade'`, `'flash'` (a visible pulse before fading), or an effect such as `check` from `holdin/extras`. |
 | `cancel` | `'rewind'` | Early release: `'rewind'` runs back quickly; `'snap'` removes the feedback at once. |
 | `offset` | `4` (ring), `3` (underline) | Gap in pixels between the element and feedback drawn around it: `ring`, or `underline` from extras. Negative values pull it inward. |
 | `color` | adaptive | Feedback color. Feedback drawn on the element uses its text color. Feedback drawn around it (ring, underline, glow) uses its fill or text color, whichever stands out more against what's behind it. |
@@ -154,7 +154,7 @@ ctrl.destroy() // undo everything
 | `allowAssistiveClick` | `true` | Let clicks with `detail === 0` (from assistive technology or `element.click()`) through without a hold. |
 | `label` | `'Press and hold to activate'` | Set as `aria-description`. `false` sets none. |
 | `haptics` | `true` | Vibrate on completion where supported: a short tap, or your own pattern (`[20, 40, 20]`). `false` turns it off. |
-| `sound` | | Play a sound on completion: a file URL, or `tick` from `holdit/extras` (a short synthesised click, no file to load). |
+| `sound` | | Play a sound on completion: a file URL, or `tick` from `holdin/extras` (a short synthesised click, no file to load). |
 | `onStart`, `onProgress`, `onCancel`, `onComplete`, `onRepeat` | | Lifecycle callbacks. `onProgress(p)` runs each frame with values from 0 to 1; `onRepeat(n)` runs for each repeat. |
 | `onState` | | Called on every move of the press's state machine, with `(state, previous, el)`. See *State machine*. |
 
@@ -175,11 +175,11 @@ Directions for extra styles are inferred from the style object, so pass options 
 
 ## Extras
 
-Rarer styles and effects live in `holdit/extras`. Each is a separate export, so your bundle includes only the ones you import, and the core stays small for everyone else.
+Rarer styles and effects live in `holdin/extras`. Each is a separate export, so your bundle includes only the ones you import, and the core stays small for everyone else.
 
 ```ts
-import { hold } from 'holdit'
-import { check, glow, text, tick, underline } from 'holdit/extras'
+import { hold } from 'holdin'
+import { check, glow, text, tick, underline } from 'holdin/extras'
 
 hold(button, { feedback: glow, done: check, sound: tick })
 hold(link, { feedback: underline, from: 'right' })
@@ -194,14 +194,14 @@ hold(label, { feedback: text, from: 'pointer' })
 | `check` | completion effect | Covers the element in its own color and draws a check mark. Works with any feedback, `none` included. |
 | `tick` | sound | A short, quiet click, synthesised with Web Audio. |
 
-When options arrive as strings (HTML attributes, `holdit/auto`, `<hold-it>`), register the extras you use once: `register(glow, check)` from `holdit`. Then `data-holdit-feedback="glow"` works.
+When options arrive as strings (HTML attributes, `holdin/auto`, `<hold-in>`), register the extras you use once: `register(glow, check)` from `holdin`. Then `data-holdin-feedback="glow"` works.
 
 ### Your own feedback styles
 
 A feedback style is an object with a `name`, optional `css`, and a `draw()` that returns the progress animation. The core handles everything else: blocking and replaying input, the tap window, rewinding, completion and cleanup. `draw()` gets the element, the computed style, the timing (duration, curve and `pseudoElement: '::after'`), the press point and helpers. `fadeIn()` fades the feedback in over the tap window; `follow()` keeps another animation in step with the progress.
 
 ```ts
-import type { Feedback } from 'holdit'
+import type { Feedback } from 'holdin'
 
 /** A bar along the top edge. Declares the directions it supports, so TypeScript enforces them. */
 export const topBar: Feedback<'left' | 'right'> = {
@@ -247,7 +247,7 @@ Three ways to read it: the `onState(state, previous, el)` option, `controller.st
 ## App-wide defaults
 
 ```ts
-import { configure } from 'holdit'
+import { configure } from 'holdin'
 
 configure({ duration: 1000, feedback: 'ring', done: 'check' })
 ```
@@ -301,13 +301,13 @@ Elements that can't have a `::after` (`<input>`, `<select>`, `<img>`…) or alre
 
 **Next.js says event handlers can't be passed.** The file that renders the button needs `'use client'`, because the button has a click handler. That's React's rule.
 
-**A second hold starts while my success state shows.** Mark the element unavailable until it resets: `aria-disabled="true"` keeps keyboard focus, `disabled` drops it. holdit starts no hold on either. With `aria-disabled`, also ignore clicks in your handler, as for any `aria-disabled` control.
+**A second hold starts while my success state shows.** Mark the element unavailable until it resets: `aria-disabled="true"` keeps keyboard focus, `disabled` drops it. holdin starts no hold on either. With `aria-disabled`, also ignore clicks in your handler, as for any `aria-disabled` control.
 
 **TypeScript rejects my options.** Some options only work together (see *Which options pair together*); the error names the pair. For options built from runtime state, cast once: `options as HoldOptions`.
 
 **A screen-reader click goes straight through.** Deliberate: assistive technology can't press and hold. Set `allowAssistiveClick: false` if the action must always be held.
 
-**`data-holdit-feedback="glow"` gives a plain fill.** Extra styles are separate imports: `register(glow)` once (see *Extras*).
+**`data-holdin-feedback="glow"` gives a plain fill.** Extra styles are separate imports: `register(glow)` once (see *Extras*).
 
 ## Caveats
 

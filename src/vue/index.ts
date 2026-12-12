@@ -1,5 +1,5 @@
 import type { ObjectDirective } from 'vue'
-import { hold, type HoldController, type HoldOptions } from 'holdit'
+import { hold, type HoldController, type HoldOptions } from 'holdin'
 
 /** A duration in ms, or full options. */
 export type HoldBinding = HoldOptions | number | undefined
@@ -28,4 +28,4 @@ export const vHold: ObjectDirective<HTMLElement, HoldBinding> = {
   },
 }
 
-export type { HoldController, HoldFeedback, HoldOptions } from 'holdit'
+export type { HoldController, HoldFeedback, HoldOptions } from 'holdin'

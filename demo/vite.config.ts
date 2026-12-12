@@ -16,7 +16,7 @@ function siteMeta(): Plugin {
   const pkg = JSON.parse(read('../package.json'))
   const site = (pkg.homepage as string | undefined)?.replace(/\/?$/, '/')
   return {
-    name: 'holdit-site-meta',
+    name: 'holdin-site-meta',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
@@ -29,7 +29,7 @@ function siteMeta(): Plugin {
         const ld = {
           '@context': 'https://schema.org',
           '@type': 'SoftwareSourceCode',
-          name: 'holdit',
+          name: 'holdin',
           description: pkg.description,
           url: site,
           codeRepository: pkg.repository?.url?.replace(/^git\+/, '').replace(/\.git$/, '') || undefined,
@@ -67,8 +67,8 @@ export default defineConfig({
   plugins: [react(), siteMeta()],
   resolve: {
     alias: [
-      { find: /^holdit\/(react|vue|svelte|solid|auto|element|extras)$/, replacement: src('$1/index.ts') },
-      { find: /^holdit$/, replacement: src('index.ts') },
+      { find: /^holdin\/(react|vue|svelte|solid|auto|element|extras)$/, replacement: src('$1/index.ts') },
+      { find: /^holdin$/, replacement: src('index.ts') },
     ],
   },
   // Only the landing page ships. The test pages (fixture, frameworks, matrix)

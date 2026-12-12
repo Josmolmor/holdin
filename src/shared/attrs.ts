@@ -1,4 +1,4 @@
-import type { HoldOptions } from 'holdit'
+import type { HoldOptions } from 'holdin'
 
 const NUMBERS = ['duration', 'threshold', 'steps', 'offset'] as const
 const STRINGS = ['feedback', 'from', 'trigger', 'color', 'easing', 'done', 'cancel'] as const

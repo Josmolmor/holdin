@@ -1,11 +1,11 @@
-import { backdrop, overlay, reveal, type DoneEffect, type Feedback } from 'holdit'
+import { backdrop, overlay, reveal, type DoneEffect, type Feedback } from 'holdin'
 
 /**
  * Extra feedback styles and effects. Each is a separate export, so a bundler
  * keeps only the ones you import: the core stays small for everyone else.
  *
  * @example
- * import { glow, check, tick } from 'holdit/extras'
+ * import { glow, check, tick } from 'holdin/extras'
  * hold(button, { feedback: glow, done: check, sound: tick })
  */
 

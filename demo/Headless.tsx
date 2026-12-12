@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTimed } from './machines'
-import { Hold } from 'holdit/react'
+import { Hold } from 'holdin/react'
 import { Code } from './ui'
 import './headless.css'
 

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { Hold } from "holdit/react";
+import { Hold } from "holdin/react";
 import { Code, Segmented } from "./ui";
 import { CheckIcon, CopyIcon } from "./icons";
 import { useTimed } from "./machines";
@@ -19,10 +19,10 @@ import "./styles.css";
 import "./playground.css";
 
 const MANAGERS = {
-  npm: "npm i holdit",
-  pnpm: "pnpm add holdit",
-  yarn: "yarn add holdit",
-  bun: "bun add holdit",
+  npm: "npm i holdin",
+  pnpm: "pnpm add holdin",
+  yarn: "yarn add holdin",
+  bun: "bun add holdin",
 };
 type Manager = keyof typeof MANAGERS;
 
@@ -95,7 +95,7 @@ function Hero() {
     <header className="hero">
       <nav className="topbar">
         <a className="brand" href="#">
-          holdit
+          holdin
         </a>
         <span className="topbar-links">
           <a href="#playground">Playground</a>
@@ -131,7 +131,7 @@ const USAGE: Record<Framework, { code: string; note: ReactNode }> = {
   React: {
     code: `'use client' // Next.js App Router only
 
-import { Hold } from 'holdit/react'
+import { Hold } from 'holdin/react'
 
 export function DeleteProject() {
   return (
@@ -153,7 +153,7 @@ export function DeleteProject() {
   },
   Vue: {
     code: `<script setup>
-import { vHold } from 'holdit/vue'
+import { vHold } from 'holdin/vue'
 
 const deleteProject = () => alert('Project deleted')
 </script>
@@ -172,7 +172,7 @@ const deleteProject = () => alert('Project deleted')
   },
   Svelte: {
     code: `<script>
-  import { hold } from 'holdit/svelte'
+  import { hold } from 'holdin/svelte'
 
   const deleteProject = () => alert('Project deleted')
 </script>
@@ -186,7 +186,7 @@ const deleteProject = () => alert('Project deleted')
     ),
   },
   Solid: {
-    code: `import { hold } from 'holdit/solid'
+    code: `import { hold } from 'holdin/solid'
 
 export function DeleteProject() {
   return (
@@ -203,24 +203,24 @@ export function DeleteProject() {
     ),
   },
   HTML: {
-    code: `<button data-holdit onclick="alert('Project deleted')">
+    code: `<button data-holdin onclick="alert('Project deleted')">
   Delete project
 </button>
 
 <script type="module">
-  import { auto } from 'https://esm.sh/holdit/auto'
+  import { auto } from 'https://esm.sh/holdin/auto'
   auto() // also picks up elements added later
 </script>`,
     note: (
       <>
         No build step: loads from a CDN. Set options as attributes, like{" "}
-        <code>data-holdit-duration=&quot;1000&quot;</code>. Prefer a wrapper?{" "}
-        <code>&lt;hold-it&gt;</code> from <code>holdit/element</code>.
+        <code>data-holdin-duration=&quot;1000&quot;</code>. Prefer a wrapper?{" "}
+        <code>&lt;hold-in&gt;</code> from <code>holdin/element</code>.
       </>
     ),
   },
   JS: {
-    code: `import { hold } from 'holdit'
+    code: `import { hold } from 'holdin'
 
 const button = document.querySelector('#delete')
 button.addEventListener('click', () => alert('Project deleted'))
@@ -228,7 +228,7 @@ button.addEventListener('click', () => alert('Project deleted'))
 hold(button) // returns { update, destroy, state }`,
     note: (
       <>
-        Any framework, any bundler. Your click handler stays as it is: holdit
+        Any framework, any bundler. Your click handler stays as it is: holdin
         only delays it until the hold completes.
       </>
     ),
@@ -263,7 +263,7 @@ const TROUBLES: [string, ReactNode][] = [
     "Nothing happens when I hold",
     <>
       In React, the wrapped component must pass its <code>ref</code> on to a DOM
-      element; holdit warns in the console when it can&rsquo;t attach. In React
+      element; holdin warns in the console when it can&rsquo;t attach. In React
       18, wrap the component in <code>forwardRef</code>. Also check the element
       isn&rsquo;t <code>disabled</code> or <code>aria-disabled</code>, and that
       it isn&rsquo;t inside another held element.
@@ -286,7 +286,7 @@ const TROUBLES: [string, ReactNode][] = [
     <>
       The file that renders the button needs <code>&apos;use client&apos;</code>{" "}
       at the top, because the button has a click handler. That&rsquo;s
-      React&rsquo;s rule, not holdit&rsquo;s.
+      React&rsquo;s rule, not holdin&rsquo;s.
     </>,
   ],
   [
@@ -294,7 +294,7 @@ const TROUBLES: [string, ReactNode][] = [
     <>
       Mark the element unavailable until it resets:{" "}
       <code>aria-disabled=&quot;true&quot;</code> keeps keyboard focus,{" "}
-      <code>disabled</code> drops it. holdit starts no hold on either. With{" "}
+      <code>disabled</code> drops it. holdin starts no hold on either. With{" "}
       <code>aria-disabled</code>, also ignore clicks in your handler, as for any{" "}
       <code>aria-disabled</code> control.
     </>,
@@ -322,7 +322,7 @@ const TROUBLES: [string, ReactNode][] = [
       Extra styles are separate imports. Register them once:{" "}
       <code>
         {
-          "import { register } from 'holdit'; import { glow } from 'holdit/extras'; register(glow)"
+          "import { register } from 'holdin'; import { glow } from 'holdin/extras'; register(glow)"
         }
       </code>
       .
@@ -416,7 +416,7 @@ function Facts() {
   return (
     <section className="facts" aria-labelledby="facts-title" ref={section}>
       <h2 id="facts-title" className="sr-only">
-        Why holdit
+        Why holdin
       </h2>
       <div className="facts-row" ref={row}>
         {FACTS.map(([title], i) => (

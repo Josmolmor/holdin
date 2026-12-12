@@ -80,7 +80,7 @@ test('the threshold counts towards the duration', async ({ page }) => {
   })
   const box = (await page.locator('#btn').boundingBox())!
   await page.mouse.move(box.x + 5, box.y + 5)
-  // holdit swallows the real pointerdown before any page listener sees it, so
+  // holdin swallows the real pointerdown before any page listener sees it, so
   // stamp the press time in the page right before pressing.
   await page.evaluate(() => ((window as any).t0 = performance.now()))
   await page.mouse.down()

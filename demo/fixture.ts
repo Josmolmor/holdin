@@ -1,5 +1,5 @@
-import { configure, hold, NEXT, type BaseOptions } from 'holdit'
-import { check, glow, text, underline } from 'holdit/extras'
+import { configure, hold, NEXT, type BaseOptions } from 'holdin'
+import { check, glow, text, underline } from 'holdin/extras'
 
 declare global {
   interface Window {

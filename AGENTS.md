@@ -1,6 +1,6 @@
-# holdit: notes for coding agents
+# holdin: notes for coding agents
 
-`holdit` turns any element into press-and-hold. Zero dependencies, ESM only, size-budgeted.
+`holdin` turns any element into press-and-hold. Zero dependencies, ESM only, size-budgeted.
 
 ## Commands
 

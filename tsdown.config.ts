@@ -16,5 +16,5 @@ export default defineConfig({
   minify: true,
   platform: 'browser',
   target: 'es2022',
-  deps: { neverBundle: ['react', 'vue', 'solid-js', 'holdit'] },
+  deps: { neverBundle: ['react', 'vue', 'solid-js', 'holdin'] },
 })

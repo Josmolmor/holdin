@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "types": ["node"],
     "noEmit": true,
-    "paths": { "holdit": ["./src/index.ts"], "holdit/*": ["./src/*/index.ts"] }
+    "paths": { "holdin": ["./src/index.ts"], "holdin/*": ["./src/*/index.ts"] }
   },
   "include": ["src", "tests", "demo"]
 }

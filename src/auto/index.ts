@@ -1,21 +1,21 @@
-import { hold, type HoldController } from 'holdit'
+import { hold, type HoldController } from 'holdin'
 import { ATTRS, optionsFrom } from '../shared/attrs'
 
-const ATTR = 'data-holdit'
+const ATTR = 'data-holdin'
 
-/** Reads options from `data-holdit-*` attributes, such as `data-holdit-duration="1000"`. */
+/** Reads options from `data-holdin-*` attributes, such as `data-holdin-duration="1000"`. */
 const read = (el: HTMLElement) => optionsFrom((k) => el.getAttribute(`${ATTR}-${k}`), el)
 
 /**
- * Makes every element with a `data-holdit` attribute hold-to-activate, now and
+ * Makes every element with a `data-holdin` attribute hold-to-activate, now and
  * as elements are added, changed or removed. Options come from
- * `data-holdit-*` attributes; lifecycle arrives as `holdstart`, `holdcancel`,
+ * `data-holdin-*` attributes; lifecycle arrives as `holdstart`, `holdcancel`,
  * `holdcomplete` and `holdrepeat` events. Returns a function that stops watching and
  * undoes everything.
  *
  * @example
- * <button data-holdit data-holdit-duration="1000">Delete</button>
- * <script type="module">import { auto } from 'holdit/auto'; auto()</script>
+ * <button data-holdin data-holdin-duration="1000">Delete</button>
+ * <script type="module">import { auto } from 'holdin/auto'; auto()</script>
  */
 export function auto(root: ParentNode = document): () => void {
   const ctrls = new Map<HTMLElement, HoldController>()
@@ -43,7 +43,7 @@ export function auto(root: ParentNode = document): () => void {
       if (r.removedNodes.length) for (const el of [...ctrls.keys()]) if (!el.isConnected) sync(el)
     }
   })
-  // Only our own attributes: holdit writes others (data-hold, aria-description)
+  // Only our own attributes: holdin writes others (data-hold, aria-description)
   // on these elements, and watching those would loop.
   const attributeFilter = [ATTR, ...ATTRS.map((k) => `${ATTR}-${k}`)]
   observer.observe(root as Node, { subtree: true, childList: true, attributes: true, attributeFilter })
@@ -54,4 +54,4 @@ export function auto(root: ParentNode = document): () => void {
   }
 }
 
-export type { HoldController, HoldFeedback, HoldOptions } from 'holdit'
+export type { HoldController, HoldFeedback, HoldOptions } from 'holdin'

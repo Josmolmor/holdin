@@ -1,14 +1,14 @@
 // Drives each adapter the way its framework would, without a compiler.
 import { createApp, h, ref, withDirectives } from 'vue'
 import { createRoot, createSignal, flush } from 'solid-js'
-import { vHold } from 'holdit/vue'
-import { hold as svelteHold, holdit as svelteAttach } from 'holdit/svelte'
-import { hold as solidHold } from 'holdit/solid'
-import { auto } from 'holdit/auto'
-import { define } from 'holdit/element'
+import { vHold } from 'holdin/vue'
+import { hold as svelteHold, holdin as svelteAttach } from 'holdin/svelte'
+import { hold as solidHold } from 'holdin/solid'
+import { auto } from 'holdin/auto'
+import { define } from 'holdin/element'
 import { createElement as h2 } from 'react'
 import { createRoot as reactRoot } from 'react-dom/client'
-import { Hold } from 'holdit/react'
+import { Hold } from 'holdin/react'
 
 const w = window as unknown as Record<string, unknown> & { log: string[] }
 w.log = []
@@ -59,8 +59,8 @@ w.addAuto = () => {
   const b = document.createElement('button')
   b.id = 'auto2'
   b.textContent = 'Added later'
-  b.setAttribute('data-holdit', '')
-  b.setAttribute('data-holdit-duration', '400')
+  b.setAttribute('data-holdin', '')
+  b.setAttribute('data-holdin-duration', '400')
   b.addEventListener('click', onClick('auto2'))
   document.getElementById('auto-root')!.append(b)
 }

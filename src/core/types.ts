@@ -1,7 +1,7 @@
 import type { HoldState } from './machine'
 import type { DoneEffect, Feedback } from './plugin'
 
-/** The built-in feedback styles. More (underline, glow, text) come from `holdit/extras`. */
+/** The built-in feedback styles. More (underline, glow, text) come from `holdin/extras`. */
 export type HoldFeedback = 'fill' | 'ring' | 'border' | 'none'
 
 /** Options that combine freely with everything else. */
@@ -26,7 +26,7 @@ export interface BaseOptions {
   steps?: number
   /** What the feedback does when released early. Default `'rewind'` (quickly runs back); `'snap'` removes it at once. */
   cancel?: 'rewind' | 'snap'
-  /** Play a sound on completion: a file URL, or a function such as `tick` from `holdit/extras`. Default off. */
+  /** Play a sound on completion: a file URL, or a function such as `tick` from `holdin/extras`. Default off. */
   sound?: string | (() => void)
   /**
    * Feedback color. Defaults to the element's text color for feedback drawn on
@@ -86,7 +86,7 @@ interface Paired {
    * - `'ring'`: a ring tracing the element's outline, just outside it
    * - `'border'`: the same trace, inside the element's edge (never clipped by a parent)
    * - `'none'`: no visuals; style `[data-hold]` and `--hold-p` (0 to 1) yourself
-   * - a style object, such as `underline`, `glow` or `text` from `holdit/extras`, or your own
+   * - a style object, such as `underline`, `glow` or `text` from `holdin/extras`, or your own
    */
   feedback?: HoldFeedback | Feedback<string>
   /**
@@ -106,12 +106,12 @@ interface Paired {
   repeat?: boolean | number
   /**
    * Gap between the element and feedback drawn around it, in pixels: the
-   * `ring`, or `underline` from `holdit/extras`. Negative values pull it inward.
+   * `ring`, or `underline` from `holdin/extras`. Negative values pull it inward.
    * Defaults: 4 for `ring`, 3 for `underline`. Same as setting the
    * `--hold-ring-offset` CSS variable.
    */
   offset?: number
-  /** What happens on completion. Default `'fade'`; `'flash'` pulses first; or an effect such as `check` from `holdit/extras`. */
+  /** What happens on completion. Default `'fade'`; `'flash'` pulses first; or an effect such as `check` from `holdin/extras`. */
   done?: 'fade' | 'flash' | DoneEffect
   /**
    * When the original interaction is delivered. Default `'complete'`.

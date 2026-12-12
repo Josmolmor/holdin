@@ -6,8 +6,8 @@
  * Directions of extra styles are inferred from the style object, so these are
  * written as inline hold() calls, the way apps use them.
  */
-import { hold } from 'holdit'
-import { check, glow, text, tick, underline } from 'holdit/extras'
+import { hold } from 'holdin'
+import { check, glow, text, tick, underline } from 'holdin/extras'
 
 declare const el: HTMLElement
 
@@ -52,7 +52,7 @@ export function disallowed() {
 }
 
 // The README's custom feedback example, kept compiling so the documented plugin API can't drift.
-import type { Feedback } from 'holdit'
+import type { Feedback } from 'holdin'
 export const topBar: Feedback<'left' | 'right'> = {
   name: 'top-bar',
   css: '[data-hold-fx=top-bar]::after{bottom:auto;height:3px;opacity:1;transform-origin:var(--o,left)}',

@@ -1,8 +1,8 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useId, useReducer, useRef, useState, type CSSProperties } from "react";
-import { Hold } from "holdit/react";
-import { check, glow, text, tick, underline } from "holdit/extras";
-import type { HoldOptions, HoldState } from "holdit";
+import { Hold } from "holdin/react";
+import { check, glow, text, tick, underline } from "holdin/extras";
+import type { HoldOptions, HoldState } from "holdin";
 import {
   BezierEditor,
   bezierCss,
@@ -38,7 +38,7 @@ const FEEDBACKS = [
   "none",
 ] as const;
 type FeedbackName = (typeof FEEDBACKS)[number];
-/** Styles that live in holdit/extras: imported objects, not names. */
+/** Styles that live in holdin/extras: imported objects, not names. */
 const EXTRAS = { underline, glow, text } as const;
 const IMPORTS: Partial<Record<FeedbackName, string>> = {
   underline: "underline",
@@ -214,8 +214,8 @@ function codeFor(target: Target, s: Settings) {
     s.done === "check" && "check",
     s.sound && "tick",
   ].filter(Boolean);
-  return `import { Hold } from 'holdit/react'
-${extras.length ? `import { ${extras.join(", ")} } from 'holdit/extras'\n` : ""}
+  return `import { Hold } from 'holdin/react'
+${extras.length ? `import { ${extras.join(", ")} } from 'holdin/extras'\n` : ""}
 <Hold${props.length ? " " + props.join(" ") : ""}>
   ${SNIPPETS[target]}
 </Hold>`;

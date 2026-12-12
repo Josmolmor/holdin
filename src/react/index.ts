@@ -12,7 +12,7 @@ import {
   type Ref,
   type RefCallback,
 } from 'react'
-import { hold, type HoldController, type HoldOptions } from 'holdit'
+import { hold, type HoldController, type HoldOptions } from 'holdin'
 
 const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
 const REACT_19 = parseInt(version) >= 19
@@ -70,7 +70,7 @@ export function Hold({ children, ...options }: HoldProps): ReactElement {
   useEffect(() => {
     if (DEV && !(attached.current instanceof HTMLElement)) {
       console.warn(
-        'holdit: <Hold> could not attach to its child, so it does nothing. ' +
+        'holdin: <Hold> could not attach to its child, so it does nothing. ' +
           'The child must pass its `ref` to a DOM element: in React 19, accept `ref` as a prop and put it on ' +
           'the element; in React 18, wrap the component in `forwardRef`. Native elements like <button> work as they are.',
       )
@@ -88,4 +88,4 @@ function mergeRefs<T>(a: RefCallback<T>, b: Ref<T> | undefined): RefCallback<T> 
   }
 }
 
-export type { HoldController, HoldFeedback, HoldOptions } from 'holdit'
+export type { HoldController, HoldFeedback, HoldOptions } from 'holdin'

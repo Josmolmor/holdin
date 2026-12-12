@@ -272,7 +272,7 @@ function animate(g: Gesture): Animation {
   const easing = o.steps ? `steps(${o.steps}, end)` : o.easing === 'heavy' ? 'cubic-bezier(.5,0,.75,0)' : o.easing || 'linear'
   const timing: KeyframeAnimationOptions = { duration, easing, fill: 'forwards' }
   if (option === 'none') return el.animate([{ '--hold-p': 0 }, { '--hold-p': 1 }], timing)
-  // An extra style (holdit/extras, or your own): an object, or a registered name.
+  // An extra style (holdin/extras, or your own): an object, or a registered name.
   // A name nobody registered falls back to the fill.
   let fx = option === 'ring' || option === 'border' ? option : 'fill'
   const plugin = typeof option === 'object' || fx !== option ? resolve<Feedback<string>>(option) : undefined
@@ -371,7 +371,7 @@ function complete(g: Gesture): void {
   clearTimeout(g.w)
   announce(g) // a duration shorter than the threshold still reports its start
   if (o.haptics !== false) navigator.vibrate?.(o.haptics === true || o.haptics == null ? 10 : o.haptics)
-  // A sound file, or a sound function such as `tick` from holdit/extras.
+  // A sound file, or a sound function such as `tick` from holdin/extras.
   try {
     typeof o.sound === 'string' ? new Audio(o.sound).play() : o.sound?.()
   } catch {}
@@ -426,7 +426,7 @@ function finish(g: Gesture): void {
   const o = g.s.o
   clearTimeout(g.timer)
   g.timer = undefined
-  // An effect like `check` (holdit/extras) runs over the element on its own,
+  // An effect like `check` (holdin/extras) runs over the element on its own,
   // whatever the feedback; the feedback fades out alongside it.
   const done = o.done
   const effect = done && done !== 'fade' && done !== 'flash' ? resolve<DoneEffect>(done) : undefined
