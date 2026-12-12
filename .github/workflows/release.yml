@@ -1,0 +1,52 @@
+# Release: push a version tag and this publishes to npm and creates the
+# matching GitHub release.
+#
+#   npm version patch        # or minor / major: bumps package.json, commits, tags
+#   git push --follow-tags
+#
+# npm trusts this workflow (trusted publishing, set up on npmjs.com under the
+# package's settings), so there is no npm token to store and no 2FA prompt.
+# The publish carries a provenance statement linking it to this run.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # create the GitHub release
+  id-token: write # npm trusted publishing
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: The tag matches package.json
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm test
+
+      # Trusted publishing needs npm 11.5.1 or later. prepublishOnly runs the
+      # type-check, build and size budgets before anything is uploaded.
+      - run: npm install -g npm@latest
+      - run: npm publish --access public --provenance
+
+      - name: GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

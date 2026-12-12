@@ -324,6 +324,8 @@ pnpm test:matrix  # every visual combination, one test each (~1,800 tests, ~5 mi
 pnpm size
 ```
 
+Releases come from version tags: `npm version patch` (or `minor`, `major`), then `git push --follow-tags`. CI tests the tag, publishes it to npm and creates the matching [GitHub release](https://github.com/Josmolmor/holdin/releases).
+
 ## License
 
 MIT

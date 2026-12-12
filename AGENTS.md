@@ -14,7 +14,9 @@
 | `pnpm dev` | Demo and landing page on `http://localhost:5173` |
 | `node scripts/render-assets.mjs` | Re-render `demo/public/og.png` and `apple-touch-icon.png` after changing `scripts/og.html` or `favicon.svg` |
 
-Done means: `typecheck`, `build`, `size` and `test` pass. Run `test:matrix` when touching drawing, completion or cancel code.
+Done means: `typecheck`, `build`, `size` and `test` pass.
+
+Releasing: `npm version patch|minor|major`, then `git push --follow-tags`. The tag runs `.github/workflows/release.yml`, which tests, publishes to npm (trusted publishing, no token) and creates the matching GitHub release. Never run `npm publish` by hand. Run `test:matrix` when touching drawing, completion or cancel code.
 
 ## Layout
 
