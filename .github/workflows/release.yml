@@ -46,7 +46,12 @@ jobs:
       - run: npm install -g npm@latest
       - run: npm publish --access public --provenance
 
+      # Opens with links to this exact version on npm and to the docs; the
+      # generated notes (changes since the last tag) follow.
       - name: GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes \
+            --notes "**npm:** [holdin@$version](https://www.npmjs.com/package/holdin/v/$version) · \`npm i holdin@$version\` · [Docs and playground](https://holdin.molina.digital)"
         env:
           GH_TOKEN: ${{ github.token }}
