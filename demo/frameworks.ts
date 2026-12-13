@@ -55,6 +55,7 @@ createRoot((dispose) => {
 document.getElementById('auto')!.addEventListener('click', onClick('auto'))
 document.addEventListener('holdcomplete', (e) => log(`holdcomplete:${(e.target as HTMLElement).id}`))
 w.stopAuto = auto()
+w.auto = auto
 w.addAuto = () => {
   const b = document.createElement('button')
   b.id = 'auto2'
@@ -81,3 +82,14 @@ function Broken() {
 }
 reactRoot(document.getElementById('react-broken')!).render(h2(Hold, { children: h2(Broken) }))
 reactRoot(document.getElementById('react-ok')!).render(h2(Hold, { children: h2('button', { id: 'react-ok-btn' }, 'Native') }))
+
+// React 19: a callback ref that returns a cleanup gets the cleanup on unmount,
+// not a call with null.
+const refLog: string[] = (w.refLog = [])
+const cleanupRoot = reactRoot(document.getElementById('react-cleanup')!)
+const cleanupRef = (el: HTMLButtonElement | null) => {
+  refLog.push(el ? 'attach' : 'null')
+  return () => void refLog.push('cleanup')
+}
+cleanupRoot.render(h2(Hold, { children: h2('button', { id: 'react-cleanup-btn', ref: cleanupRef }, 'Cleanup') }))
+w.unmountCleanup = () => cleanupRoot.unmount()
