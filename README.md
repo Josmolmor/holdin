@@ -339,6 +339,8 @@ Elements that can't have a `::after` (`<input>`, `<select>`, `<img>`…) or alre
 
 **`data-holdin-feedback="glow"` gives a plain fill.** Extra styles are separate imports: `register(glow)` once (see *Extras*).
 
+Still stuck? [Open an issue](https://github.com/Josmolmor/holdin/issues/new?template=bug.yml) with the options you used and your browser.
+
 ## Caveats
 
 - Replayed events have `isTrusted: false`. Browser APIs that need a user gesture (popups, clipboard, fullscreen) still work, because the real press counts as one for a limited time: about 5 s in Chromium, and possibly less elsewhere. Long holds in other browsers may need `trigger: 'release'`. Handlers that reject untrusted events won't run; use `trigger: 'release'` for those.

@@ -33,6 +33,8 @@ function useVersion(): string {
 
 const npmUrl = (version: string) => `https://www.npmjs.com/package/${name}/v/${version}`;
 const GITHUB_URL = repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
+// A bug report, with the version filled in (see .github/ISSUE_TEMPLATE/bug.yml).
+const reportUrl = (version: string) => `${GITHUB_URL}/issues/new?template=bug.yml&version=${version}`;
 
 const MANAGERS = {
   npm: "npm i holdin",
@@ -351,7 +353,7 @@ const TROUBLES: [string, ReactNode][] = [
   ],
 ];
 
-function Troubleshooting() {
+function Troubleshooting({ version }: { version: string }) {
   return (
     <section className="trouble" aria-labelledby="trouble-title">
       <h2 id="trouble-title">Troubleshooting</h2>
@@ -361,6 +363,13 @@ function Troubleshooting() {
           <p>{a}</p>
         </details>
       ))}
+      <p className="trouble-more">
+        Still stuck?{" "}
+        <a href={reportUrl(version)} target="_blank">
+          Report it on GitHub
+        </a>{" "}
+        with the options you used and your browser.
+      </p>
     </section>
   );
 }
@@ -389,12 +398,13 @@ function App() {
       <Headless />
 
       <div className="landing">
-        <Troubleshooting />
+        <Troubleshooting version={version} />
         <footer>
           <span>MIT licensed · v{version}</span>
           <span className="footer-links">
             <a href={npmUrl(version)} target="_blank">npm</a>
             <a href={GITHUB_URL} target="_blank">GitHub</a>
+            <a href={`${GITHUB_URL}/issues/new/choose`} target="_blank">Feedback</a>
             <a href="https://molina.digital" target="_blank">molina.digital</a>
           </span>
         </footer>

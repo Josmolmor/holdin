@@ -1,0 +1,6 @@
+# Blank issues stay open for ideas and questions.
+blank_issues_enabled: true
+contact_links:
+  - name: Docs and playground
+    url: https://holdin.molina.digital
+    about: Options, framework guides and troubleshooting, with a playground to try settings.

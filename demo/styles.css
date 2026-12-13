@@ -1025,6 +1025,17 @@ kbd {
   text-wrap: pretty;
 }
 
+.trouble-more {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.trouble-more a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trouble summary::after {
     transition: none;
