@@ -98,7 +98,7 @@ interface Settings {
   from: PadValue;
   /** The user picked a direction: keep it while it applies, instead of following each style's default. */
   fromPicked: boolean;
-  curve: "linear" | "heavy" | "steps" | "custom";
+  curve: "linear" | "steps" | "custom";
   /** The custom curve, kept while another is picked so switching back restores it. */
   bezier: Bezier;
   trigger: "complete" | "release";
@@ -154,12 +154,7 @@ function toOptions(s: Settings): HoldOptions {
     disabled: s.disabled,
     feedback: EXTRAS[s.feedback as keyof typeof EXTRAS] ?? s.feedback,
     from: SIDES[s.feedback].allowed.length ? s.from : undefined,
-    easing:
-      s.curve === "heavy"
-        ? "heavy"
-        : s.curve === "custom"
-        ? bezierCss(s.bezier)
-        : undefined,
+    easing: s.curve === "custom" ? bezierCss(s.bezier) : undefined,
     steps: s.curve === "steps" ? stepsFor(s.duration) : undefined,
     trigger: s.trigger,
     done: s.done === "check" ? check : s.done,
@@ -198,7 +193,6 @@ function codeFor(target: Target, s: Settings) {
     s.offset != null &&
       s.offset !== OFFSETS[s.feedback] &&
       `offset={${s.offset}}`,
-    s.curve === "heavy" && 'easing="heavy"',
     s.curve === "custom" && `easing="${bezierCss(s.bezier)}"`,
     s.curve === "steps" && `steps={${stepsFor(s.duration)}}`,
     s.trigger !== "complete" && `trigger="${s.trigger}"`,
@@ -427,7 +421,7 @@ export function Playground() {
             <Segmented
               label="Curve"
               value={s.curve}
-              options={["linear", "heavy", "steps", "custom"] as const}
+              options={["linear", "steps", "custom"] as const}
               onChange={(curve) => change({ curve })}
             />
             {s.curve === "steps" && (
