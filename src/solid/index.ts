@@ -8,7 +8,7 @@ import { hold as core, type HoldController, type HoldOptions } from 'holdin'
  * <button ref={hold({ duration: 1000 })} onClick={remove}>Delete</button>
  * <button ref={hold(() => ({ duration: duration() }))} onClick={remove}>Delete</button>
  */
-export function hold(options: HoldOptions | (() => HoldOptions) = {}) {
+export function hold<D extends string = never>(options: HoldOptions<D> | (() => HoldOptions<D>) = {}) {
   const read = typeof options === 'function' ? options : () => options
   let ctrl: HoldController | undefined
   // Setup phase (owned): follow the options and clean up with the owner.

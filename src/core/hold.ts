@@ -604,6 +604,6 @@ export function hold<D extends string = never>(el: HTMLElement, options: HoldOpt
  * @example
  * configure({ duration: 1000, feedback: 'ring' })
  */
-export function configure(options: HoldOptions<string> = {}): void {
+export function configure<D extends string = never>(options: HoldOptions<D> = {}): void {
   defaults = options as LooseOptions
 }
