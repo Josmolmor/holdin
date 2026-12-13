@@ -218,7 +218,7 @@ kbd {
   display: grid;
   justify-items: center;
   text-align: center;
-  padding-bottom: 72px;
+  padding-bottom: 40px;
 }
 
 .hero h1 {
@@ -685,18 +685,11 @@ kbd {
 
 /* ---------- Code ---------- */
 
-/* Code is an arcade screen: always dark, in both themes. color-scheme: dark
-   flips every light-dark() token inside, the copy button included. */
 .code {
-  --arcade-bg: #0b0b1e;
-  --arcade-fg: #ecebff;
-  --arcade-line: #25255a;
   position: relative;
-  color-scheme: dark;
   border-radius: var(--radius);
-  background: var(--arcade-bg);
-  border: 1px solid var(--arcade-line);
-  color: var(--arcade-fg);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
 }
 
 .code pre {
@@ -733,34 +726,37 @@ kbd {
   }
 }
 
-/* Arcade palette: the four ghosts and the hero, with a faint phosphor glow. */
-.code :is(.tk-s, .tk-t, .tk-k, .tk-a, .tk-n) {
-  text-shadow: 0 0 10px color-mix(in srgb, currentColor 45%, transparent);
-}
-
+/* Arcade palette: the four ghosts and the hero. Deeper shades on light
+   backgrounds, where the neon ones wash out; a faint phosphor glow on dark. */
 .tk-c {
-  color: #7f78c8;
+  color: light-dark(#6d63b8, #8c84d4);
   font-style: italic;
 }
 
 .tk-s {
-  color: #ffd23f; /* the hero */
+  color: light-dark(#a15c00, #ffd23f); /* the hero */
 }
 
 .tk-t {
-  color: #ff4d6d; /* red ghost */
+  color: light-dark(#d1173f, #ff4d6d); /* red ghost */
 }
 
 .tk-k {
-  color: #ff7ad9; /* pink ghost */
+  color: light-dark(#c026a8, #ff7ad9); /* pink ghost */
 }
 
 .tk-a {
-  color: #3ee6ff; /* cyan ghost */
+  color: light-dark(#0679a3, #3ee6ff); /* cyan ghost */
 }
 
 .tk-n {
-  color: #ffa94d; /* orange ghost */
+  color: light-dark(#c2410c, #ffa94d); /* orange ghost */
+}
+
+@media (prefers-color-scheme: dark) {
+  .code :is(.tk-s, .tk-t, .tk-k, .tk-a, .tk-n) {
+    text-shadow: 0 0 10px color-mix(in srgb, currentColor 40%, transparent);
+  }
 }
 
 @media (forced-colors: active) {
@@ -1037,141 +1033,7 @@ kbd {
   }
 }
 
-/* ---------- Facts and footer ---------- */
-
-.facts {
-  position: relative;
-  margin: 0 0 56px;
-  /* Room for the tallest detail card (79px at 320px wide), which sits out of flow. */
-  padding-bottom: 92px;
-}
-
-.facts-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  /* Nine pills: wide enough for five, so they wrap five and four, not eight and one. */
-  max-width: 780px;
-  margin-inline: auto;
-}
-
-.facts-row button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 150ms ease, border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.facts-row svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke 150ms ease;
-}
-
-.facts-row button[aria-pressed="true"] {
-  border-color: var(--line-strong);
-  background: var(--surface);
-  color: var(--fg);
-
-  svg {
-    stroke: var(--fg);
-  }
-}
-
-.facts-row button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.facts-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: min(100%, 340px);
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.05);
-  transform: translate(var(--x), var(--y));
-  opacity: 0;
-}
-
-.facts-card[data-placed] {
-  opacity: 1;
-}
-
-/* 220ms, like the other sliding selections on the page (tabs, playground list). */
-.facts-card[data-ready] {
-  transition: transform 220ms var(--ease-out);
-}
-
-/* The caret points up at the chosen pill's center. */
-.facts-card::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: -5px;
-  width: 9px;
-  height: 9px;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-  background: var(--surface);
-  /* Moved by transform, not left: it slides on the compositor with the card. */
-  transform: translateX(var(--caret)) rotate(45deg);
-}
-
-.facts-card[data-ready]::before {
-  transition: transform 220ms var(--ease-out);
-}
-
-.facts-card p {
-  margin: 0;
-  color: var(--fg);
-  font-size: 0.8125rem;
-  text-wrap: pretty;
-  /* A short, partial fade: sweeping across the pills swaps the text without blinking. */
-  animation: facts-text 140ms var(--ease-out);
-}
-
-@keyframes facts-text {
-  from {
-    opacity: 0.4;
-  }
-}
-
-@media (forced-colors: active) {
-  .facts-row button[aria-pressed="true"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .facts-card[data-ready],
-  .facts-card[data-ready]::before {
-    transition: none;
-  }
-}
+/* ---------- Footer ---------- */
 
 footer {
   display: flex;

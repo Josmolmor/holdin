@@ -1,13 +1,4 @@
-import {
-  StrictMode,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Hold } from "holdin/react";
 import { Code, Segmented } from "./ui";
@@ -15,6 +6,7 @@ import { CheckIcon, CopyIcon } from "./icons";
 import { useTimed } from "./machines";
 import { Headless } from "./Headless";
 import { Playground } from "./Playground";
+import { Facts } from "./Facts";
 import { name, repository, version } from "../package.json";
 import "./styles.css";
 import "./playground.css";
@@ -349,150 +341,6 @@ function Troubleshooting() {
           <p>{a}</p>
         </details>
       ))}
-    </section>
-  );
-}
-
-const FACTS: [string, ReactNode][] = [
-  [
-    "Every framework",
-    <>
-      Adapters for React, Vue, Svelte and Solid, plus plain HTML attributes and
-      a <code>&lt;hold-in&gt;</code> web component.
-    </>,
-  ],
-  [
-    "Works with any component",
-    "One capture listener sees input before React or the component does, then replays it on completion.",
-  ],
-  [
-    "Adapts on its own",
-    "The feedback uses the element's text color and shape, and follows transforms, scrolling and layout.",
-  ],
-  [
-    "Small and fast",
-    "4.4 kB brotli, no dependencies. The timer is a Web Animation, so no JavaScript runs per frame.",
-  ],
-  [
-    "Your colors",
-    <>
-      Any CSS color or variable, so themes and dark mode follow. On Tailwind v4,
-      a class: <code>hold-primary</code>.
-    </>,
-  ],
-  [
-    "Headless if you want",
-    <>
-      <code>feedback="none"</code> draws nothing: style{" "}
-      <code>[data-hold]</code> and <code>--hold-p</code> (0 to 1) your way.
-    </>,
-  ],
-  [
-    "Accessible",
-    <>
-      Keyboard holds, an <code>aria-description</code> hint, labels that start
-      the hold, and assistive clicks pass through.
-    </>,
-  ],
-  [
-    "Made for touch",
-    "No long-press menus, callouts or text selection mid-hold. Haptics and a sound on completion, if you want them.",
-  ],
-  [
-    "Typed pairings",
-    <>
-      TypeScript rejects options that don't go together, like an{" "}
-      <code>offset</code> on a fill.
-    </>,
-  ],
-];
-
-/**
- * The reasons, as one row of pills. The detail sits in a card that slides
- * under whichever pill is pointed at, focused or tapped, kept inside the
- * section, with a caret on the pill's center.
- */
-function Facts() {
-  const [active, setActive] = useState(0);
-  const [pos, setPos] = useState<{
-    x: number;
-    y: number;
-    caret: number;
-  } | null>(null);
-  const [ready, setReady] = useState(false);
-  const section = useRef<HTMLElement>(null);
-  const row = useRef<HTMLDivElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-  const pills = useRef<(HTMLButtonElement | null)[]>([]);
-  const detail = useId();
-
-  useLayoutEffect(() => {
-    const place = () => {
-      const s = section.current!.getBoundingClientRect();
-      const b = pills.current[active]!.getBoundingClientRect();
-      const w = card.current!.offsetWidth;
-      const center = b.left + b.width / 2 - s.left;
-      const x = Math.min(Math.max(center - w / 2, 0), s.width - w);
-      // Below the whole row: on a phone the pills wrap, and the card must not cover a line of them.
-      setPos({
-        x,
-        y: row.current!.getBoundingClientRect().bottom - s.top + 10,
-        caret: center - x,
-      });
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(section.current!);
-    return () => ro.disconnect();
-  }, [active]);
-
-  // Slide only after the first placement, so the card doesn't fly in from the corner.
-  useEffect(() => {
-    if (pos && !ready) requestAnimationFrame(() => setReady(true));
-  }, [pos, ready]);
-
-  return (
-    <section className="facts" aria-labelledby="facts-title" ref={section}>
-      <h2 id="facts-title" className="sr-only">
-        Why holdin
-      </h2>
-      <div className="facts-row" ref={row}>
-        {FACTS.map(([title], i) => (
-          <button
-            key={title}
-            ref={(el) => {
-              pills.current[i] = el;
-            }}
-            type="button"
-            aria-pressed={i === active}
-            aria-describedby={i === active ? detail : undefined}
-            onClick={() => setActive(i)}
-            onMouseEnter={() => setActive(i)}
-            onFocus={() => setActive(i)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M3.5 8.5l3 3 6-7" />
-            </svg>
-            {title}
-          </button>
-        ))}
-      </div>
-      <div
-        ref={card}
-        id={detail}
-        className="facts-card"
-        data-placed={pos ? "" : undefined}
-        data-ready={ready ? "" : undefined}
-        style={
-          {
-            "--x": `${pos?.x ?? 0}px`,
-            "--y": `${pos?.y ?? 0}px`,
-            "--caret": `${pos?.caret ?? 0}px`,
-          } as CSSProperties
-        }
-      >
-        <p key={active}>{FACTS[active]![1]}</p>
-      </div>
     </section>
   );
 }

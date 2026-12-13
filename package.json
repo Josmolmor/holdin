@@ -150,6 +150,7 @@
     }
   ],
   "devDependencies": {
+    "@phosphor-icons/react": "2.1.10",
     "@playwright/test": "^1.66.0",
     "@radix-ui/react-dropdown-menu": "^2.2.4",
     "@size-limit/preset-small-lib": "^14.3.0",
