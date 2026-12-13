@@ -42,6 +42,10 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test
 
+      # npm's README page drops <picture> and links the logo to its image proxy:
+      # publish the README with the plain light logo, still linked to the site.
+      - run: node scripts/npm-readme.mjs
+
       # Trusted publishing needs npm 11.5.1 or later. prepublishOnly runs the
       # type-check, build and size budgets before anything is uploaded.
       - run: npm install -g npm@latest
