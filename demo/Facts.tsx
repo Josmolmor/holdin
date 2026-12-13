@@ -103,14 +103,15 @@ const GLIDE = 320; // ms for an arrow's move to the next card
  * outer edge is exactly as tall as its neighbor's inner edge.
  *
  * RADIUS is the one dial: a bigger circle shows the same cards across a
- * smaller angle, so the curve is subtler. 1100px gives about 1.14× at the
+ * smaller angle, so the curve is subtler. 1200px gives about 1.11× at the
  * edges of the widest strip (1100px wide), and a phone's strip, a small slice
  * of the circle, comes out nearly flat (about 1.01×) on its own.
  */
 const GAP = 12; // px between cards, as in facts.css
-const RADIUS = 1100; // px: bigger is flatter
+const RADIUS = 1200; // px: bigger is flatter
 /** Height factor at x px from the strip's center. Past the edges it keeps rising, so entering cards keep their shape. */
-const heightAt = (x: number) => 1 / Math.cos(Math.min(Math.abs(x) / RADIUS, 1.2));
+const heightAt = (x: number) =>
+  1 / Math.cos(Math.min(Math.abs(x) / RADIUS, 1.2));
 /**
  * The 2D perspective warp from a w-wide card to a trapezoid of the same width
  * with heights a (left) and b (right), around its left-center point:
