@@ -93,16 +93,21 @@ export const check: DoneEffect = {
 
 let audio: AudioContext | undefined
 
-/** A short, quiet tick (Web Audio, no file to load), for the `sound` option. */
+/** A short, crisp tick (Web Audio, no file to load), for the `sound` option. */
 export function tick(): void {
   const ac = (audio ??= new AudioContext())
+  ac.resume() // a context made outside a gesture may start suspended
   const t = ac.currentTime
   const osc = ac.createOscillator()
   const gain = ac.createGain()
-  osc.frequency.value = 880
-  gain.gain.setValueAtTime(0.05, t)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08)
+  // A bright click that drops in pitch, like a mechanical switch.
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(1800, t)
+  osc.frequency.exponentialRampToValueAtTime(700, t + 0.04)
+  gain.gain.setValueAtTime(0.0001, t)
+  gain.gain.exponentialRampToValueAtTime(0.22, t + 0.004)
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07)
   osc.connect(gain).connect(ac.destination)
   osc.start(t)
-  osc.stop(t + 0.09)
+  osc.stop(t + 0.08)
 }

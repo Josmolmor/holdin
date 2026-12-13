@@ -159,7 +159,7 @@ ctrl.destroy() // undo everything
 | `allowAssistiveClick` | `true` | Let clicks with `detail === 0` (from assistive technology or `element.click()`) through without a hold. |
 | `label` | `'Press and hold to activate'` | Set as `aria-description`. `false` sets none. |
 | `haptics` | `true` | Vibrate on completion where supported: a short tap, or your own pattern (`[20, 40, 20]`). `false` turns it off. |
-| `sound` | | Play a sound on completion: a file URL, or `tick` from `holdin/extras` (a short synthesised click, no file to load). |
+| `sound` | | Play a sound on completion. Either a file's URL, or a function that plays a sound, such as `tick` from `holdin/extras` (a short synthesized click, no file to load). The file can be any format browsers play (MP3, WAV, OGG, M4A), at a path on your site (`'/sounds/done.mp3'`) or a full `https://` link; other origins work without CORS. It starts loading at the press, so it's ready when the hold completes, and a file that fails to load is ignored. |
 | `onStart`, `onProgress`, `onCancel`, `onComplete`, `onRepeat` | | Lifecycle callbacks. `onProgress(p)` runs each frame with values from 0 to 1; `onRepeat(n)` runs for each repeat. |
 | `onState` | | Called on every move of the press's state machine, with `(state, previous, el)`. See *State machine*. |
 
@@ -197,7 +197,7 @@ hold(label, { feedback: text, from: 'pointer' })
 | `glow` | feedback | The element squeezes slightly as a glow in its own color grows around it. |
 | `text` | feedback | The label dims, then fills back in at full strength. Plain-text elements only; others get the fill. |
 | `check` | completion effect | Covers the element in its own color and draws a check mark. Works with any feedback, `none` included. |
-| `tick` | sound | A short, quiet click, synthesised with Web Audio. |
+| `tick` | sound | A short, quiet click, synthesized with Web Audio. |
 
 When options arrive as strings (HTML attributes, `holdin/auto`, `<hold-in>`), register the extras you use once: `register(glow, check)` from `holdin`. Then `data-holdin-feedback="glow"` works.
 

@@ -265,6 +265,41 @@ test('extra touch points do not cancel an active hold or fire release mode early
   expect(await log(page)).toEqual(['start:release', 'complete:release', 'click:release:trusted'])
 })
 
+test('a sound file loads during the hold, and a broken one fails quietly', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.evaluate(() => addEventListener('unhandledrejection', (e) => window.log.push(`rejection:${e.reason}`)))
+  const requested = page.waitForRequest('**/missing-sound.mp3', { timeout: 300 })
+  const box = await boxOf(page, '#snd')
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await requested // asked for at press, before the 400 ms hold completes
+  await page.waitForTimeout(600)
+  await page.mouse.up()
+  await page.waitForTimeout(100)
+  expect(await log(page)).toEqual(['start:snd', 'complete:snd', 'click:snd:synthetic'])
+  expect(errors).toEqual([])
+
+  // A second completion stops the first sound instead of playing over it.
+  await page.evaluate(() => {
+    const { pause, play } = HTMLMediaElement.prototype
+    let n = 0
+    HTMLMediaElement.prototype.play = function () {
+      this.dataset.n = String(++n)
+      window.log.push(`play:${n}`)
+      return play.call(this)
+    }
+    HTMLMediaElement.prototype.pause = function () {
+      window.log.push(`pause:${this.dataset.n ?? 'first'}`)
+      return pause.call(this)
+    }
+    window.log = []
+  })
+  await press(page, '#snd', 600)
+  await press(page, '#snd', 600)
+  expect((await log(page)).filter((l) => /^(play|pause)/.test(l))).toEqual(['pause:first', 'play:1', 'pause:1', 'play:2'])
+})
+
 test('replay: false only calls onComplete', async ({ page }) => {
   await press(page, '#custom', 600)
   expect(await log(page)).toEqual(['start:custom', 'complete:custom'])

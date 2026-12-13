@@ -8,6 +8,8 @@ interface Entry {
   o: LooseOptions
   /** True when this package set the element's aria-description. */
   lab?: boolean
+  /** The sound file last played: a new completion stops it, so sounds never pile up. */
+  au?: HTMLAudioElement
 }
 
 /** One press, from pointerdown (or keydown) until everything it drew is gone. */
@@ -34,6 +36,8 @@ interface Gesture {
   f?: Animation
   /** Fade-in over the tap window. */
   x?: Animation
+  /** The `sound` file, created at press so it loads during the hold. */
+  au?: HTMLAudioElement
   /** Animations kept in step with the progress (a style's extras, like glow's scale). */
   y: Animation[]
   /** Repeats fired so far. */
@@ -220,6 +224,7 @@ function start(s: Entry, e: PointerEvent | KeyboardEvent): void {
   const n: Gesture = {
     s, e, state: 'idle', key: e.type === 'keydown', t: e.target!, z: zone, r: zone.getBoundingClientRect(),
     host: s.el, y: [],
+    au: typeof s.o.sound === 'string' ? new Audio(s.o.sound) : undefined,
   }
   if (zone !== s.el) zone.setAttribute('data-hold-zone', '')
   active = n
@@ -370,9 +375,12 @@ function complete(g: Gesture): void {
   clearTimeout(g.w)
   announce(g) // a duration shorter than the threshold still reports its start
   if (o.haptics !== false) navigator.vibrate?.(o.haptics === true || o.haptics == null ? 10 : o.haptics)
-  // A sound file, or a sound function such as `tick` from holdin/extras.
+  // A sound file (loading since the press), or a function such as `tick` from holdin/extras.
   try {
-    typeof o.sound === 'string' ? new Audio(o.sound).play() : o.sound?.()
+    if (g.au) {
+      g.s.au?.pause()
+      ;(g.s.au = g.au).play().catch(() => {})
+    } else if (typeof o.sound === 'function') o.sound()
   } catch {}
   o.onProgress?.(1, el)
   if (o.trigger === 'release') to(g, 'armed')

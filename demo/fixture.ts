@@ -34,7 +34,7 @@ hold($('up'), { ...base, from: 'bottom', duration: 1000 })
 hold($('ringb'), { ...base, feedback: 'ring', from: 'bottom', duration: 1000 })
 hold($('prog'), { ...base, onProgress: (p) => ((window as any).progress = p) })
 
-for (const id of ['btn', 'pill', 'link', 'release', 'off']) {
+for (const id of ['btn', 'pill', 'link', 'release', 'off', 'snd']) {
   $(id).addEventListener('click', (e) => log(`click:${id}:${e.isTrusted ? 'trusted' : 'synthetic'}`))
 }
 $('pd').addEventListener('pointerdown', () => log('pointerdown:pd'))
@@ -52,6 +52,7 @@ hold($('snap'), { ...base, cancel: 'snap', duration: 1000 })
 hold($('chk'), { ...base, done: check })
 hold($('flash'), { ...base, done: 'flash' })
 hold($('heavy'), { ...base, easing: 'heavy', duration: 1000 })
+hold($('snd'), { ...base, sound: '/missing-sound.mp3' })
 configure({ duration: 300, feedback: 'ring' })
 hold($('cfg'), { onComplete: (el) => log(`complete:${el.id}`) })
 configure()

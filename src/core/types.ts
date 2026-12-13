@@ -26,7 +26,7 @@ export interface BaseOptions {
   steps?: number
   /** What the feedback does when released early. Default `'rewind'` (quickly runs back); `'snap'` removes it at once. */
   cancel?: 'rewind' | 'snap'
-  /** Play a sound on completion: a file URL, or a function such as `tick` from `holdin/extras`. Default off. */
+  /** Play a sound on completion: a file URL (loaded from the press on; load errors are ignored), or a function such as `tick` from `holdin/extras`. Default off. */
   sound?: string | (() => void)
   /**
    * Feedback color. Defaults to the element's text color for feedback drawn on
