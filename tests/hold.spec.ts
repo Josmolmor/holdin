@@ -108,6 +108,7 @@ test('a full hold completes and replays the click once', async ({ page }) => {
 })
 
 test('feedback is drawn in a pseudo-element and removed afterwards', async ({ page }) => {
+  const childNodes = await page.locator('#pill').evaluate((el) => el.childNodes.length)
   const box = await boxOf(page, '#pill')
   await page.mouse.move(box.x + 10, box.y + 10)
   await page.mouse.down()
@@ -117,16 +118,18 @@ test('feedback is drawn in a pseudo-element and removed afterwards', async ({ pa
     state: el.getAttribute('data-hold'),
     content: getComputedStyle(el, '::after').content,
     position: getComputedStyle(el).position,
+    childNodes: el.childNodes.length,
   }))
-  expect(during).toEqual({ fx: 'fill', state: 'holding', content: '""', position: 'relative' })
+  expect(during).toEqual({ fx: 'fill', state: 'holding', content: '""', position: 'relative', childNodes })
   await page.mouse.up()
   await page.waitForTimeout(400)
   const after = await page.locator('#pill').evaluate((el) => ({
     fx: el.getAttribute('data-hold-fx'),
     state: el.getAttribute('data-hold'),
     position: getComputedStyle(el).position,
+    childNodes: el.childNodes.length,
   }))
-  expect(after).toEqual({ fx: null, state: 'idle', position: 'static' })
+  expect(after).toEqual({ fx: null, state: 'idle', position: 'static', childNodes })
 })
 
 test('fill grows from the chosen edge', async ({ page }) => {
@@ -372,11 +375,13 @@ test.describe('variants', () => {
 
   /** Presses the element, waits, then reads something from it mid-hold. */
   async function midHold<T>(page: Page, selector: string, ms: number, read: (el: HTMLElement) => T): Promise<T> {
+    const childNodes = await page.locator(selector).evaluate((el) => el.childNodes.length)
     const box = (await page.locator(selector).boundingBox())!
     await page.mouse.move(box.x + 20, box.y + box.height / 2)
     await page.mouse.down()
     await page.waitForTimeout(ms)
     const value = await page.locator(selector).evaluate(read)
+    expect(await page.locator(selector).evaluate((el) => el.childNodes.length), `${selector} gets no child nodes`).toBe(childNodes)
     await page.mouse.move(5, 5)
     await page.mouse.up()
     await page.waitForTimeout(300)
