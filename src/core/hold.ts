@@ -485,7 +485,12 @@ function cancel(g: Gesture): void {
   // animation with no frame yet would jump to the end and play back from full.)
   if (t <= 0 || g.s.o.cancel === 'snap') return cleanup(g)
   // Releasing should feel snappy whatever the progress: rewind in at most ~200 ms.
-  for (const x of [a, ...g.y]) (x.playbackRate = -Math.max(3, t / 200)), x.play()
+  const rate = Math.max(3, t / 200)
+  for (const x of [a, ...g.y]) (x.playbackRate = -rate), x.play()
+  // The finish event ends the rewind, but Chromium can drop it under load: clean
+  // up anyway once the rewind is surely over. Pressing again moves it on, so a
+  // late timer finds it no longer rewinding and leaves it alone.
+  g.timer = setTimeout(() => g.state === 'rewinding' && cleanup(g), t / rate + 100)
 }
 
 function cleanup(g: Gesture): void {
