@@ -694,3 +694,17 @@ test('Escape cancels without keyboard focus', async ({ page }) => {
   await page.mouse.up()
   expect(await page.evaluate(() => window.log)).not.toContain('complete:btn')
 })
+
+test('progress uses the updated callback during a hold', async ({ page }) => {
+  const btn = page.locator('#btn')
+  await btn.hover()
+  await page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('#btn')!
+    const ctrl = window.hold(el, { duration: 2000, onProgress: () => {
+      ctrl.update({ duration: 2000, onProgress: p => { if (p > 0 && p < 1) el.dataset.updated = 'yes' } })
+    } })
+  })
+  await page.mouse.down()
+  await expect(btn).toHaveAttribute('data-updated', 'yes', { timeout: 1500 })
+  await page.mouse.up()
+})

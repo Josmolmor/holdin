@@ -246,7 +246,7 @@ function start(s: Entry, e: PointerEvent | KeyboardEvent): void {
     const d = o.duration ?? 800
     const tick = (): void => {
       if (active !== n || !['pressing', 'holding', 'rewinding'].includes(n.state)) return
-      o.onProgress!(Math.min(1, Number(a.currentTime ?? 0) / d), el)
+      n.s.o.onProgress?.(Math.min(1, Number(a.currentTime ?? 0) / d), el)
       requestAnimationFrame(tick)
     }
     requestAnimationFrame(tick)
@@ -405,7 +405,7 @@ function fire(g: Gesture): void {
       g.timer = setTimeout(() => {
         if (g.state !== 'repeating') return
         replay(g)
-        o.onRepeat?.(++g.n!, el)
+        g.s.o.onRepeat?.(++g.n!, el)
         gap = Math.max(60, gap * 0.8)
         next()
       }, gap)
