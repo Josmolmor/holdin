@@ -131,6 +131,8 @@ interface ChoiceProps<T extends string> {
   disabled?: boolean;
   /** Shown under the control while it is disabled, to say why. */
   help?: string;
+  /** Shown under the control while it is enabled: what the selected option does. */
+  note?: string;
   /** Keep the label for assistive technology only, where the context already says it. */
   hideLabel?: boolean;
 }
@@ -141,25 +143,29 @@ function Choice({
   hideLabel,
   disabled,
   help,
+  note,
   className,
   children,
-}: Pick<ChoiceProps<string>, "label" | "hideLabel" | "disabled" | "help"> & {
+}: Pick<
+  ChoiceProps<string>,
+  "label" | "hideLabel" | "disabled" | "help" | "note"
+> & {
   className?: string;
   children: ReactNode;
 }) {
   const helpId = useId();
-  const showHelp = disabled && help;
+  const text = disabled ? help : note;
   return (
     <fieldset
       className={`segmented-field ${className ?? ""}`}
       disabled={disabled}
-      aria-describedby={showHelp ? helpId : undefined}
+      aria-describedby={text ? helpId : undefined}
     >
       <legend className={hideLabel ? "sr-only" : "field-label"}>{label}</legend>
       {children}
-      {showHelp && (
+      {text && (
         <p id={helpId} className="field-help">
-          {help}
+          {text}
         </p>
       )}
     </fieldset>

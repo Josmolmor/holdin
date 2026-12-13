@@ -166,3 +166,33 @@ test('the playground: a sound file loads during the hold and plays on completion
   await page.mouse.up()
   expect(await page.evaluate(() => (window as any).played)).toEqual(['/sounds/done.wav', 'blob'])
 })
+
+test('the playground: a custom color takes any CSS color, variables included', async ({ page }) => {
+  const code = page.locator('#playground .code')
+  await page.getByRole('radio', { name: 'Custom: any CSS color' }).check({ force: true })
+  await expect(code).toContainText('color="var(--accent)"')
+  const field = page.getByLabel('Custom color')
+  await field.fill('oklch(0.63 0.24 17)')
+  await expect(code).toContainText('color="oklch(0.63 0.24 17)"')
+  await field.fill('not a color')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  // A variable resolves where the element is: the fill draws in this page's accent.
+  await field.fill('var(--accent)')
+  const button = page.locator('#playground').getByRole('button', { name: 'Delete project' })
+  await button.scrollIntoViewIfNeeded()
+  const box = (await button.boundingBox())!
+  await page.mouse.move(box.x + 10, box.y + 10)
+  await page.mouse.down()
+  await page.waitForTimeout(300)
+  const [drawn, accent] = await button.evaluate((el) => {
+    const probe = document.createElement('i')
+    probe.style.color = 'var(--accent)'
+    document.body.append(probe)
+    const accent = getComputedStyle(probe).color
+    probe.remove()
+    return [getComputedStyle(el, '::after').backgroundColor, accent]
+  })
+  await page.mouse.move(5, 5)
+  await page.mouse.up()
+  expect(drawn).toBe(accent)
+})

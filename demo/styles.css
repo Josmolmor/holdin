@@ -439,14 +439,9 @@ kbd {
   margin: 6px 0 0;
   font-size: 0.75rem;
   color: var(--muted);
-  padding-inline: 4px;
 
   &.steps {
     margin: 0;
-  }
-
-  &.toggle-hint {
-    padding-inline: 0px;
   }
 }
 

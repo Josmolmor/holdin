@@ -108,6 +108,10 @@ interface Settings {
   /** Gap for ring and underline; undefined keeps the style's default. */
   offset?: number;
   color?: string;
+  /** The custom swatch is picked: customColor applies instead of color. */
+  colorCustom: boolean;
+  /** Any CSS color, kept while a preset is picked. */
+  customColor: string;
   repeat: boolean;
   sound: "off" | "tick" | "file";
   /** The file for sound: "file"; kept while another is picked. */
@@ -116,6 +120,28 @@ interface Settings {
   soundName?: string;
   disabled: boolean;
 }
+
+/** One line under each Behavior control: what the selected option does. */
+const NOTES = {
+  trigger: {
+    complete: "Acts the moment the hold fills.",
+    release: "Fills, then acts when you let go.",
+  },
+  done: {
+    fade: "The feedback fades out.",
+    flash: "A quick flash of the color, then it fades.",
+    check: "A check mark, then it fades.",
+  },
+  cancel: {
+    rewind: "Drains back. Press again to pick it up.",
+    snap: "Clears at once.",
+  },
+  sound: {
+    off: undefined,
+    tick: "A short click, no file to load.",
+    file: undefined,
+  },
+} as const;
 
 /** A short chime served with the site, to try a sound file without hosting one. */
 const SOUND_FILE = "/sounds/done.wav";
@@ -131,6 +157,8 @@ const INITIAL: Settings = {
   cancel: "rewind",
   duration: 1000,
   color: undefined,
+  colorCustom: false,
+  customColor: "var(--accent)",
   repeat: false,
   sound: "off",
   soundUrl: SOUND_FILE,
@@ -152,6 +180,10 @@ function normalize(s: Settings): Settings {
   };
 }
 
+/** The color in effect: a preset, or the custom value (empty means the element's own). */
+const colorOf = (s: Settings) =>
+  s.colorCustom ? s.customColor.trim() || undefined : s.color;
+
 type Change = Partial<Settings> | "reset";
 const settings = (s: Settings, change: Change): Settings =>
   change === "reset" ? INITIAL : normalize({ ...s, ...change });
@@ -169,7 +201,7 @@ function toOptions(s: Settings): HoldOptions {
     cancel: s.cancel,
     duration: s.duration,
     offset: s.offset,
-    color: s.color,
+    color: colorOf(s),
     repeat: s.repeat,
     sound:
       s.sound === "tick"
@@ -217,7 +249,7 @@ function codeFor(target: Target, s: Settings) {
     s.sound === "file" &&
       s.soundUrl &&
       `sound="${s.soundName ? `/sounds/${s.soundName}` : s.soundUrl}"`,
-    s.color && `color="${s.color}"`,
+    colorOf(s) && `color="${colorOf(s)}"`,
   ].filter(Boolean);
   const extras = [
     IMPORTS[s.feedback],
@@ -254,6 +286,9 @@ export function Playground() {
   const nextId = useRef(0);
   const meter = useRef<HTMLSpanElement>(null);
   const swatchName = useId();
+  // Empty falls back to the element's own color, so it counts as valid.
+  const customValid =
+    !s.customColor.trim() || CSS.supports("color", s.customColor);
 
   const log = (kind: Step["kind"], label: string) => {
     if (kind === "pressing") pressedAt.current = performance.now();
@@ -320,9 +355,17 @@ export function Playground() {
             aria-live="polite"
           >
             {steps.length === 0 && (
-              <li className="pg-timeline-empty">
-                Press and hold the component to see each state
-              </li>
+              <>
+                <li className="pg-timeline-empty">Hold the component:</li>
+                {(s.trigger === "release"
+                  ? ["pressing", "holding", "armed", "passing", "idle"]
+                  : ["pressing", "holding", "finishing", "idle"]
+                ).map((state) => (
+                  <li key={state} className="pg-timeline-ghost" data-kind={state}>
+                    {state}
+                  </li>
+                ))}
+              </>
             )}
             {steps.map((step) => (
               <li key={step.id} data-kind={step.kind}>
@@ -366,34 +409,30 @@ export function Playground() {
               } has no direction.`}
               onChange={(from) => change({ from, fromPicked: true })}
             />
-            <div className="pg-field">
-              <label className="field-label" htmlFor="pg-offset">
-                Offset{" "}
-                <span className="num">
-                  {OFFSETS[s.feedback] == null
-                    ? "n/a"
-                    : `${s.offset ?? OFFSETS[s.feedback]} px`}
-                </span>
-              </label>
-              <input
-                id="pg-offset"
-                type="range"
-                min={-2}
-                max={12}
-                step={1}
-                disabled={OFFSETS[s.feedback] == null}
-                aria-describedby={
-                  OFFSETS[s.feedback] == null ? "pg-offset-help" : undefined
-                }
-                value={s.offset ?? OFFSETS[s.feedback] ?? 0}
-                onChange={(e) => change({ offset: +e.target.value })}
-              />
-              {OFFSETS[s.feedback] == null && (
-                <p id="pg-offset-help" className="field-help">
-                  Only ring and underline sit apart from the element.
-                </p>
-              )}
-            </div>
+            {OFFSETS[s.feedback] == null ? (
+              <p className="pg-field-na">
+                <span className="field-label">Offset</span>
+                <span className="field-help">Ring and underline only.</span>
+              </p>
+            ) : (
+              <div className="pg-field">
+                <label className="field-label" htmlFor="pg-offset">
+                  Offset{" "}
+                  <span className="num">
+                    {s.offset ?? OFFSETS[s.feedback]} px
+                  </span>
+                </label>
+                <input
+                  id="pg-offset"
+                  type="range"
+                  min={-2}
+                  max={12}
+                  step={1}
+                  value={s.offset ?? OFFSETS[s.feedback]}
+                  onChange={(e) => change({ offset: +e.target.value })}
+                />
+              </div>
+            )}
             <fieldset className="segmented-field">
               <legend className="field-label">Color</legend>
               <div className="pg-swatches">
@@ -403,8 +442,10 @@ export function Playground() {
                       type="radio"
                       name={swatchName}
                       aria-label={c.name}
-                      checked={s.color === c.value}
-                      onChange={() => change({ color: c.value })}
+                      checked={!s.colorCustom && s.color === c.value}
+                      onChange={() =>
+                        change({ color: c.value, colorCustom: false })
+                      }
                     />
                     {/* Auto isn't a color: it's the element's own, so it shows a mark, not a hue. */}
                     {c.value ? (
@@ -414,7 +455,45 @@ export function Playground() {
                     )}
                   </label>
                 ))}
+                <label className="swatch" title="Custom: any CSS color">
+                  <input
+                    type="radio"
+                    name={swatchName}
+                    aria-label="Custom: any CSS color"
+                    checked={s.colorCustom}
+                    onChange={() => change({ colorCustom: true })}
+                  />
+                  <span
+                    className="swatch-custom"
+                    style={
+                      s.colorCustom && customValid
+                        ? { background: s.customColor }
+                        : undefined
+                    }
+                  />
+                </label>
               </div>
+              {s.colorCustom && (
+                <div className="color-custom">
+                  <label className="sr-only" htmlFor="pg-color">
+                    Custom color
+                  </label>
+                  <input
+                    id="pg-color"
+                    className="bezier-input"
+                    value={s.customColor}
+                    spellCheck={false}
+                    autoComplete="off"
+                    aria-invalid={customValid ? undefined : true}
+                    aria-describedby="pg-color-help"
+                    onChange={(e) => change({ customColor: e.target.value })}
+                  />
+                  <p id="pg-color-help" className="field-help">
+                    Any CSS color: #e11d48, oklch(0.63 0.24 17) or a
+                    variable, like this page's var(--accent).
+                  </p>
+                </div>
+              )}
             </fieldset>
           </section>
 
@@ -460,6 +539,7 @@ export function Playground() {
               label="Trigger"
               value={s.trigger}
               options={["complete", "release"] as const}
+              note={NOTES.trigger[s.trigger]}
               onChange={(trigger) => change({ trigger })}
             />
             <Segmented
@@ -470,18 +550,21 @@ export function Playground() {
                   ? (["fade", "check"] as const)
                   : (["fade", "flash", "check"] as const)
               }
+              note={NOTES.done[s.done]}
               onChange={(done) => change({ done })}
             />
             <Segmented
               label="On early release"
               value={s.cancel}
               options={["rewind", "snap"] as const}
+              note={NOTES.cancel[s.cancel]}
               onChange={(cancel) => change({ cancel })}
             />
             <Segmented
               label="Sound"
               value={s.sound}
               options={["off", "tick", "file"] as const}
+              note={NOTES.sound[s.sound]}
               onChange={(sound) => change({ sound })}
             />
             {s.sound === "file" && (
