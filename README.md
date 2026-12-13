@@ -154,7 +154,7 @@ ctrl.destroy() // undo everything
 | `cancel` | `'rewind'` | Early release: `'rewind'` runs back quickly; `'snap'` removes the feedback at once. |
 | `offset` | `4` (ring), `3` (underline) | Gap in pixels between the element and feedback drawn around it: `ring`, or `underline` from extras. Negative values pull it inward. |
 | `color` | adaptive | Feedback color: any CSS color or `var(--…)` ([Colors](#colors)). By default, feedback drawn on the element uses its text color. Feedback drawn around it (ring, underline, glow) uses its fill or text color, whichever stands out more against what's behind it. |
-| `replay` | `true` | Replay the original interaction on completion. Set it to `false` when `onComplete` does the work. |
+| `replay` | `true` | Replay the original interaction on completion. Set it to `false` to skip synthetic events. With `trigger: 'release'`, the real pointer release and click still pass through. For callback-only activation use `trigger: 'complete'` and `replay: false`. |
 | `disabled` | `false` | Turn the hold off; interactions pass straight through. Elements that are `disabled` or `aria-disabled="true"` start no hold either. |
 | `allowAssistiveClick` | `true` | Let clicks with `detail === 0` (from assistive technology or `element.click()`) through without a hold. |
 | `label` | `'Press and hold to activate'` | Set as `aria-description`. `false` sets none. |
