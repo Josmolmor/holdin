@@ -121,7 +121,7 @@ function Hero() {
         Wrap a button, link, menu trigger or form control, and it waits for a
         press-and-hold instead of a click. The progress feedback fits the
         element on its own.{" "}
-        <strong style={{ color: "var(--fg)" }}>4&nbsp;kB</strong>,
+        <strong style={{ color: "var(--fg)" }}>4.4&nbsp;kB</strong>,
         no&nbsp;dependencies.
       </p>
       <Install />
@@ -355,6 +355,13 @@ function Troubleshooting() {
 
 const FACTS: [string, ReactNode][] = [
   [
+    "Every framework",
+    <>
+      Adapters for React, Vue, Svelte and Solid, plus plain HTML attributes and
+      a <code>&lt;hold-in&gt;</code> web component.
+    </>,
+  ],
+  [
     "Works with any component",
     "One capture listener sees input before React or the component does, then replays it on completion.",
   ],
@@ -363,10 +370,21 @@ const FACTS: [string, ReactNode][] = [
     "The feedback uses the element's text color and shape, and follows transforms, scrolling and layout.",
   ],
   [
-    "Off the main thread",
+    "Small and fast",
+    "4.4 kB brotli, no dependencies. The timer is a Web Animation, so no JavaScript runs per frame.",
+  ],
+  [
+    "Your colors",
     <>
-      The timer is a Web Animation, so there's no per-frame JavaScript unless
-      you ask for <code>onProgress</code>.
+      Any CSS color or variable, so themes and dark mode follow. On Tailwind v4,
+      a class: <code>hold-primary</code>.
+    </>,
+  ],
+  [
+    "Headless if you want",
+    <>
+      <code>feedback="none"</code> draws nothing: style{" "}
+      <code>[data-hold]</code> and <code>--hold-p</code> (0 to 1) your way.
     </>,
   ],
   [
@@ -376,10 +394,21 @@ const FACTS: [string, ReactNode][] = [
       the hold, and assistive clicks pass through.
     </>,
   ],
+  [
+    "Made for touch",
+    "No long-press menus, callouts or text selection mid-hold. Haptics and a sound on completion, if you want them.",
+  ],
+  [
+    "Typed pairings",
+    <>
+      TypeScript rejects options that don't go together, like an{" "}
+      <code>offset</code> on a fill.
+    </>,
+  ],
 ];
 
 /**
- * The four reasons as one row of pills. The detail sits in a card that slides
+ * The reasons, as one row of pills. The detail sits in a card that slides
  * under whichever pill is pointed at, focused or tapped, kept inside the
  * section, with a caret on the pill's center.
  */

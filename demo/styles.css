@@ -685,11 +685,18 @@ kbd {
 
 /* ---------- Code ---------- */
 
+/* Code is an arcade screen: always dark, in both themes. color-scheme: dark
+   flips every light-dark() token inside, the copy button included. */
 .code {
+  --arcade-bg: #0b0b1e;
+  --arcade-fg: #ecebff;
+  --arcade-line: #25255a;
   position: relative;
+  color-scheme: dark;
   border-radius: var(--radius);
-  background: var(--code-bg);
-  border: 1px solid var(--line);
+  background: var(--arcade-bg);
+  border: 1px solid var(--arcade-line);
+  color: var(--arcade-fg);
 }
 
 .code pre {
@@ -726,20 +733,40 @@ kbd {
   }
 }
 
+/* Arcade palette: the four ghosts and the hero, with a faint phosphor glow. */
+.code :is(.tk-s, .tk-t, .tk-k, .tk-a, .tk-n) {
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 45%, transparent);
+}
+
 .tk-c {
-  color: var(--muted);
+  color: #7f78c8;
+  font-style: italic;
 }
 
 .tk-s {
-  color: light-dark(#0f7b4f, #6fcf97);
+  color: #ffd23f; /* the hero */
 }
 
 .tk-t {
-  color: light-dark(#b4232a, #ff8a8a);
+  color: #ff4d6d; /* red ghost */
 }
 
 .tk-k {
-  color: light-dark(#7c3aed, #b69cff);
+  color: #ff7ad9; /* pink ghost */
+}
+
+.tk-a {
+  color: #3ee6ff; /* cyan ghost */
+}
+
+.tk-n {
+  color: #ffa94d; /* orange ghost */
+}
+
+@media (forced-colors: active) {
+  .code :is(.tk-s, .tk-t, .tk-k, .tk-a, .tk-n) {
+    text-shadow: none;
+  }
 }
 
 /* Copy button: icon swap. The two icons share one cell and cross-fade with a
@@ -1024,6 +1051,9 @@ kbd {
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
+  /* Nine pills: wide enough for five, so they wrap five and four, not eight and one. */
+  max-width: 780px;
+  margin-inline: auto;
 }
 
 .facts-row button {

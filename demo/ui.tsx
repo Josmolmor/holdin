@@ -27,16 +27,18 @@ export function Button({
   );
 }
 
-// A deliberately tiny highlighter: comments, strings, JSX tags, keywords.
+// A deliberately tiny highlighter: comments, strings, JSX tags, keywords,
+// attribute names and numbers.
 const TOKEN =
-  /(\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|('[^']*'|"[^"]*"|`[^`]*`)|(<\/?[A-Za-z][\w.-]*|\/?>)|\b(import|from|export|const|let|return|function|new|true|false)\b/g;
+  /(\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|('[^']*'|"[^"]*"|`[^`]*`)|(<\/?[A-Za-z][\w.-]*|\/?>)|\b(import|from|export|const|let|return|function|new|true|false)\b|([A-Za-z@:][\w:.-]*)(?==)|(-?\b\d+(?:\.\d+)?(?:ms|s|px|%)?)/g;
+const KINDS = ["tk-c", "tk-s", "tk-t", "tk-k", "tk-a", "tk-n"];
 
 function highlight(code: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   for (const m of code.matchAll(TOKEN)) {
     if (m.index > last) out.push(code.slice(last, m.index));
-    const cls = m[1] ? "tk-c" : m[2] ? "tk-s" : m[3] ? "tk-t" : "tk-k";
+    const cls = KINDS[m.slice(1).findIndex((g) => g !== undefined)];
     out.push(
       <span key={m.index} className={cls}>
         {m[0]}

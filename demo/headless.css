@@ -60,7 +60,6 @@
 .hl-card .code {
   border: 0;
   border-radius: 0;
-  background: var(--code-bg);
 }
 
 /* Short snippets: wrap long lines rather than hide them behind a scrollbar. */
