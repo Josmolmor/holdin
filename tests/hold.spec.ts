@@ -684,3 +684,13 @@ test('release just outside ends the gesture', async ({ page }) => {
   await page.waitForTimeout(550)
   expect(await page.evaluate(() => window.log)).not.toContain('complete:btn')
 })
+
+test('Escape cancels without keyboard focus', async ({ page }) => {
+  const btn = page.locator('#btn')
+  await btn.hover()
+  await page.mouse.down()
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(550)
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.log)).not.toContain('complete:btn')
+})
