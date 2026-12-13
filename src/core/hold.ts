@@ -171,7 +171,7 @@ function handle(e: Event): void {
       if ((e as PointerEvent).isPrimary) start(s, e as PointerEvent)
       return
     case 'pointerup':
-      if (mine && g.state === 'armed' && !g.key) {
+      if (mine && g.state === 'armed' && samePointer()) {
         // Deliver the press now and let the real, trusted release and click
         // through. Finish once the click has had a chance to arrive.
         to(g, 'passing')
@@ -181,7 +181,7 @@ function handle(e: Event): void {
         return
       }
       block(e)
-      if (mine && !g.key && live(g)) cancel(g)
+      if (mine && samePointer() && live(g)) cancel(g)
       return
     case 'click':
       if (mine && g.state === 'passing') {
