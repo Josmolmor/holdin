@@ -282,6 +282,8 @@ The built-in feedback reads these CSS variables, so you can tune it from your ow
 
 `color` (and `--hold-c`) takes any CSS color: `'#e11d48'`, `'rebeccapurple'`, `'oklch(0.63 0.24 17)'`, `'light-dark(#e11d48, #fb7185)'`, `'color-mix(in oklch, red, blue)'` or a variable, `'var(--brand)'`. Variables resolve where the element is, so one defined on any ancestor works, including on inputs and images (drawn in an overlay outside the element).
 
+Without `color`, feedback drawn around the element picks its fill or text color by a rough RGB brightness estimate, not a contrast check. With `oklch()` or Display P3 colors, translucent backgrounds or gradients, set `color` yourself and check it in light and dark themes.
+
 ### Tailwind CSS
 
 With Tailwind v4, import the `hold-*` utility once, next to Tailwind:
