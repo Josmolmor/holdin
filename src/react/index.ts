@@ -39,9 +39,6 @@ export function useHold<T extends HTMLElement = HTMLElement>(options: HoldOption
   }, [])
 }
 
-/** Bundlers replace `process.env.NODE_ENV`; without one, treat it as development. */
-const DEV = typeof process === 'undefined' || process.env.NODE_ENV !== 'production'
-
 export type HoldProps = HoldOptions & {
   /** A single element that forwards its ref to a DOM element. */
   children: ReactElement
@@ -68,7 +65,7 @@ export function Hold({ children, ...options }: HoldProps): ReactElement {
   // The commonest "it does nothing": a child component that doesn't pass the ref
   // on to a DOM element. Say so, instead of failing silently.
   useEffect(() => {
-    if (DEV && !(attached.current instanceof HTMLElement)) {
+    if (process.env.NODE_ENV !== 'production' && !(attached.current instanceof HTMLElement)) {
       console.warn(
         'holdin: <Hold> could not attach to its child, so it does nothing. ' +
           'The child must pass its `ref` to a DOM element: in React 19, accept `ref` as a prop and put it on ' +
