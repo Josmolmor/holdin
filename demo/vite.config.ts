@@ -58,7 +58,8 @@ function siteMeta(): Plugin {
       }
       // Root-relative links in llms.txt become absolute when the site URL is known.
       emit('llms.txt', site ? read('./llms.txt').replace(/\]\(\/([^)]*)\)/g, `](${site}$1)`) : read('./llms.txt'))
-      emit('llms-full.txt', read('../README.md'))
+      // The README opens with a <picture> logo; plain text wants the name as a heading.
+      emit('llms-full.txt', read('../README.md').replace(/^<h1>[\s\S]*?<\/h1>/, '# holdin'))
     },
   }
 }

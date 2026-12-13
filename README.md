@@ -1,4 +1,9 @@
-# holdin
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://holdin.molina.digital/logo-dark.png">
+    <img src="https://holdin.molina.digital/logo-light.png" alt="holdin" width="161" height="81">
+  </picture>
+</h1>
 
 Turn any button, link, menu trigger or form control into a **press-and-hold** interaction. The component doesn't need to change.
 

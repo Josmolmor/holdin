@@ -12,7 +12,7 @@
 | `pnpm test` | Playwright: Chromium, WebKit, mobile touch emulation |
 | `pnpm test:matrix` | Every visual combination (~1,800 tests, ~5 min, Chromium) |
 | `pnpm dev` | Demo and landing page on `http://localhost:5173` |
-| `node scripts/render-assets.mjs` | Re-render `demo/public/og.png` and `apple-touch-icon.png` after changing `scripts/og.html` or `favicon.svg` |
+| `node scripts/render-assets.mjs` | Re-render `demo/public/og.png`, `apple-touch-icon.png` and the README logo (`logo-light.png`, `logo-dark.png`) after changing `scripts/og.html`, `favicon.svg` or the navbar wordmark |
 
 Done means: `typecheck`, `build`, `size` and `test` pass. Run `test:matrix` when touching drawing, completion or cancel code.
 
