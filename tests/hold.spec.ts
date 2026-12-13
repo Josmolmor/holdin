@@ -673,3 +673,14 @@ test('disabling stops pending completion', async ({ page }) => {
   await page.waitForTimeout(550)
   expect(await page.evaluate(() => window.log.filter(s => s === 'complete:btn'))).toEqual([])
 })
+
+test('release just outside ends the gesture', async ({ page }) => {
+  const btn = page.locator('#btn')
+  await btn.hover()
+  const box = (await btn.boundingBox())!
+  await page.mouse.down()
+  await page.mouse.move(box.x - 2, box.y + 5)
+  await page.mouse.up()
+  await page.waitForTimeout(550)
+  expect(await page.evaluate(() => window.log)).not.toContain('complete:btn')
+})

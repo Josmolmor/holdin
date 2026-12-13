@@ -149,6 +149,8 @@ function handle(e: Event): void {
   }
 
   const s = find(e)
+  // Released past the edge but within the slop: the press ends here too.
+  if (type === 'pointerup' && live(g) && samePointer() && s !== g.s) cancel(g)
   if (!s || s.o.disabled || s.el.matches(':disabled,[aria-disabled=true]')) return
   const mine = !!g && g.s === s
 
