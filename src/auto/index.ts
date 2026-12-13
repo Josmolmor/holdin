@@ -21,7 +21,7 @@ export function auto(root: ParentNode = document): () => void {
   const ctrls = new Map<HTMLElement, HoldController>()
   const sync = (el: HTMLElement) => {
     const ctrl = ctrls.get(el)
-    if (el.isConnected && el.hasAttribute(ATTR)) {
+    if (root.contains(el) && el.hasAttribute(ATTR)) {
       if (ctrl) ctrl.update(read(el))
       else ctrls.set(el, hold(el, read(el)))
     } else if (ctrl) {
@@ -45,7 +45,7 @@ export function auto(root: ParentNode = document): () => void {
     }
     changed.forEach(sync)
     // Sweep once per delivery, even for thousands of separate removals.
-    if (removed) for (const el of ctrls.keys()) if (!el.isConnected) sync(el)
+    if (removed) for (const el of ctrls.keys()) if (!root.contains(el)) sync(el)
   })
   // Only our own attributes: holdin writes others (data-hold, aria-description)
   // on these elements, and watching those would loop.
