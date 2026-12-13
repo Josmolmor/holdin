@@ -6,8 +6,11 @@
  * Directions of extra styles are inferred from the style object, so these are
  * written as inline hold() calls, the way apps use them.
  */
-import { hold } from 'holdin'
+import { configure, hold } from 'holdin'
 import { check, glow, text, tick, underline } from 'holdin/extras'
+import { useHold } from 'holdin/react'
+import { hold as solidHold } from 'holdin/solid'
+import { hold as svelteHold, holdin as svelteHoldin } from 'holdin/svelte'
 
 declare const el: HTMLElement
 
@@ -68,4 +71,41 @@ export function customStyle() {
   hold(el, { feedback: topBar, from: 'top' })
   // @ts-expect-error -- the style doesn't declare offset support
   hold(el, { feedback: topBar, offset: 2 })
+}
+
+export function adaptersAndUpdates() {
+  const ctrl = hold(el)
+  ctrl.update({ feedback: underline, from: 'right', offset: 4 })
+  // @ts-expect-error -- glow has no direction
+  ctrl.update({ feedback: glow, from: 'top' })
+  // @ts-expect-error -- underline runs left or right only
+  ctrl.update({ feedback: underline, from: 'top' })
+
+  configure({ feedback: underline, from: 'left', offset: 2 })
+  // @ts-expect-error -- glow has no direction
+  configure({ feedback: glow, from: 'top' })
+  // @ts-expect-error -- underline runs left or right only
+  configure({ feedback: underline, from: 'top' })
+
+  useHold({ feedback: underline, from: 'right', offset: 2 })
+  // An explicit element type leaves the direction unchecked rather than rejecting extras.
+  useHold<HTMLButtonElement>({ feedback: underline, from: 'right' })
+  // @ts-expect-error -- glow has no direction
+  useHold({ feedback: glow, from: 'top' })
+  // @ts-expect-error -- underline runs left or right only
+  useHold({ feedback: underline, from: 'top' })
+
+  svelteHold(el, { feedback: underline, from: 'left' })
+  // @ts-expect-error -- glow has no direction
+  svelteHold(el, { feedback: glow, from: 'top' })
+  svelteHoldin({ feedback: underline, from: 'right' })
+  // @ts-expect-error -- underline runs left or right only
+  svelteHoldin({ feedback: underline, from: 'top' })
+
+  solidHold({ feedback: underline, from: 'right' })
+  solidHold(() => ({ feedback: underline, from: 'left' }))
+  // @ts-expect-error -- glow has no direction
+  solidHold({ feedback: glow, from: 'top' })
+  // @ts-expect-error -- underline runs left or right only
+  solidHold(() => ({ feedback: underline, from: 'top' }))
 }

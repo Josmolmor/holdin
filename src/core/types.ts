@@ -73,7 +73,7 @@ export interface HoldController {
   /** Where the current press is in its lifecycle (`'idle'` between presses). */
   readonly state: HoldState
   /** Replace the options. Takes effect from the next hold. */
-  update(options: HoldOptions<string>): void
+  update<D extends string = never>(options: HoldOptions<D>): void
   /** Remove the hold behavior and everything it added to the element. */
   destroy(): void
 }

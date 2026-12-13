@@ -25,9 +25,11 @@ const REACT_19 = parseInt(version) >= 19
  * const ref = useHold({ duration: 1000 })
  * return <button ref={ref} onClick={remove}>Delete</button>
  */
-export function useHold<T extends HTMLElement = HTMLElement>(options: HoldOptions = {}): RefCallback<T> {
+export function useHold<T extends HTMLElement = HTMLElement, D extends string = string>(
+  options: HoldOptions<D> = {},
+): RefCallback<T> {
   const ctrl = useRef<HoldController | null>(null)
-  const latest = useRef(options)
+  const latest = useRef<HoldOptions<D>>(options)
   useIsoLayoutEffect(() => {
     latest.current = options
     ctrl.current?.update(options)
@@ -39,7 +41,7 @@ export function useHold<T extends HTMLElement = HTMLElement>(options: HoldOption
   }, [])
 }
 
-export type HoldProps = HoldOptions & {
+export type HoldProps<D extends string = string> = HoldOptions<D> & {
   /** A single element that forwards its ref to a DOM element. */
   children: ReactElement
 }
@@ -53,8 +55,8 @@ export type HoldProps = HoldOptions & {
  *   <Button onClick={remove}>Delete</Button>
  * </Hold>
  */
-export function Hold({ children, ...options }: HoldProps): ReactElement {
-  const ref = useHold(options)
+export function Hold<D extends string = never>({ children, ...options }: HoldProps<D>): ReactElement {
+  const ref = useHold(options as HoldOptions<D>)
   const attached = useRef<unknown>(null)
   const child = Children.only(children) as ReactElement<{ ref?: Ref<HTMLElement> }>
   const childRef = REACT_19 ? child.props.ref : (child as unknown as { ref?: Ref<HTMLElement> }).ref

@@ -7,7 +7,7 @@ import { hold as core, type HoldOptions } from 'holdin'
  * @example
  * <button use:hold={{ duration: 1000 }} onclick={remove}>Delete</button>
  */
-export function hold(el: HTMLElement, options: HoldOptions = {}) {
+export function hold<D extends string = never>(el: HTMLElement, options: HoldOptions<D> = {}) {
   return core(el, options)
 }
 
@@ -17,7 +17,7 @@ export function hold(el: HTMLElement, options: HoldOptions = {}) {
  * @example
  * <button {@attach holdin({ duration: 1000 })} onclick={remove}>Delete</button>
  */
-export function holdin(options: HoldOptions = {}) {
+export function holdin<D extends string = never>(options: HoldOptions<D> = {}) {
   return (el: HTMLElement) => {
     const ctrl = core(el, options)
     return () => ctrl.destroy()
