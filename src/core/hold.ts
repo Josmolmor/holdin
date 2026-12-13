@@ -287,8 +287,9 @@ function animate(g: Gesture): Animation {
   const cs = getComputedStyle(el)
   const reduced = matchMedia(RM).matches
   let host = el
-  const after = getComputedStyle(el, '::after').content
-  if (REPLACED.test(el.tagName) || (after !== 'none' && after !== 'normal')) {
+  // Replaced controls always use the overlay; skip pseudo-style resolution.
+  const after = REPLACED.test(el.tagName) ? '' : getComputedStyle(el, '::after').content
+  if (after !== 'none' && after !== 'normal') {
     // No usable pseudo-element: draw in a top-layer overlay over the element.
     host = g.ov = overlay(g.r)
     host.style.borderRadius = cs.borderRadius
