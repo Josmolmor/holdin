@@ -377,10 +377,9 @@ function complete(g: Gesture): void {
   if (o.haptics !== false) navigator.vibrate?.(o.haptics === true || o.haptics == null ? 10 : o.haptics)
   // A sound file (loading since the press), or a function such as `tick` from holdin/extras.
   try {
-    if (g.au) {
-      g.s.au?.pause()
-      ;(g.s.au = g.au).play().catch(() => {})
-    } else if (typeof o.sound === 'function') o.sound()
+    // A string sound always has its element from the press, so else it's a function (or unset).
+    if (g.au) g.s.au?.pause(), (g.s.au = g.au).play().catch(() => {})
+    else (o.sound as () => void)?.()
   } catch {}
   o.onProgress?.(1, el)
   if (o.trigger === 'release') to(g, 'armed')
