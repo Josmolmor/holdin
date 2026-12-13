@@ -708,3 +708,20 @@ test('progress uses the updated callback during a hold', async ({ page }) => {
   await expect(btn).toHaveAttribute('data-updated', 'yes', { timeout: 1500 })
   await page.mouse.up()
 })
+
+test('an early release cleans up even if the rewind never reports its finish', async ({ page }) => {
+  // Chromium can drop a reversed animation's finish event under load: simulate that.
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args: Parameters<typeof animate>) {
+      const a = animate.apply(this, args)
+      Object.defineProperty(a, 'onfinish', { set() {}, get: () => null })
+      return a
+    }
+  })
+  await press(page, '#btn', 150)
+  await page.waitForTimeout(500)
+  const btn = page.locator('#btn')
+  await expect(btn).toHaveAttribute('data-hold-state', 'idle')
+  expect(await btn.getAttribute('data-hold-fx')).toBeNull()
+})
