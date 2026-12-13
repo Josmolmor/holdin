@@ -116,7 +116,7 @@ test('the playground: steps grow with the duration, and a custom curve is editab
   await expect(code).toContainText('steps={8}')
   await page.locator('#pg-duration').fill('500')
   await expect(code).toContainText('steps={2}')
-  await page.getByRole('radio', { name: 'custom' }).check({ force: true })
+  await page.getByRole('radio', { name: 'custom', exact: true }).check({ force: true })
   await expect(code).toContainText('easing="cubic-bezier(0.4, 0, 0.2, 1)"')
   await page.getByRole('slider', { name: 'First control point' }).focus()
   await page.keyboard.press('Shift+ArrowRight')

@@ -1,0 +1,14 @@
+/*
+ * holdin for Tailwind CSS v4: the hold color as a utility, from your theme.
+ *
+ *   @import "tailwindcss";
+ *   @import "holdin/tailwind.css";
+ *
+ *   <button class="hold-primary dark:hold-white">Delete</button>
+ *
+ * hold-<color> takes any theme color (red-500, primary, muted-foreground, your
+ * own) and sets --hold-c, the color the feedback draws in. Variants work.
+ */
+@utility hold-* {
+  --hold-c: --value(--color-*, [color]);
+}

@@ -23,6 +23,7 @@ Done means: `typecheck`, `build`, `size` and `test` pass. Run `test:matrix` when
 - `src/core/plugin.ts`: the `Feedback` and `DoneEffect` interfaces, the name registry and helpers (`overlay`, `backdrop`).
 - `src/core/types.ts`: options. Pairing rules live in the `FeedbackOptions` and `TriggerOptions` unions.
 - `src/extras/`: optional styles and effects (`underline`, `glow`, `text`, `check`, `tick`), kept out of the core for size.
+- `tailwind.css` (package root, exported as `holdin/tailwind.css`): the `hold-*` color utility for apps on Tailwind v4. Tailwind is a dev dependency only, for `tests/tailwind.spec.ts`, which compiles it the way an app would.
 - `src/react`, `vue`, `svelte`, `solid`, `auto`, `element`: thin adapters; `src/shared/attrs.ts` parses HTML attributes.
 - `demo/`: landing page (`main.tsx`), playground, headless gallery, and test fixtures (`fixture.html`, `frameworks.html`, `matrix.html`; dev server only, never built). Site metadata needing the public URL comes from `package.json` `homepage` (see `siteMeta()` in `demo/vite.config.ts`); `demo/llms.txt` is the source of `/llms.txt`.
 

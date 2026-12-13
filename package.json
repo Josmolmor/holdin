@@ -12,9 +12,12 @@
     "url": "https://github.com/Josmolmor/holdin/issues"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
-    "dist"
+    "dist",
+    "tailwind.css"
   ],
   "exports": {
     ".": {
@@ -49,6 +52,7 @@
       "types": "./dist/extras.d.ts",
       "default": "./dist/extras.js"
     },
+    "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"
   },
   "keywords": [
@@ -149,6 +153,7 @@
     "@playwright/test": "^1.66.0",
     "@radix-ui/react-dropdown-menu": "^2.2.4",
     "@size-limit/preset-small-lib": "^14.3.0",
+    "@tailwindcss/node": "4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -157,6 +162,7 @@
     "react-dom": "^19.3.1",
     "size-limit": "^14.3.0",
     "solid-js": "^2.0.5",
+    "tailwindcss": "4.3.5",
     "tsdown": "^0.23.10",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

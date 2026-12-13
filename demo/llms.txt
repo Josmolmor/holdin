@@ -25,7 +25,7 @@ How it works: one capture-phase listener on `window` blocks the press on registe
 - `trigger`: `'complete'` (default) or `'release'` (deliver on letting go, with trusted events)
 - `done`: `'fade'`, `'flash'` or `check` from extras; `cancel`: `'rewind'` or `'snap'`
 - `repeat`, `haptics`, `sound`, `color`, `replay`, `disabled`, `allowAssistiveClick`, `label` (the `aria-description`)
-- `color` takes any CSS color or variable (`'var(--brand)'`); with Tailwind, `'var(--color-rose-500)'` or the class `[--hold-c:var(--color-rose-500)]`
+- `color` takes any CSS color or variable (`'var(--brand)'`). With Tailwind v4, add `@import "holdin/tailwind.css";` to the CSS and use `hold-<color>` classes on the element (`hold-primary`, `dark:hold-white`, `hold-[#e11d48]`)
 - Callbacks: `onStart`, `onProgress`, `onCancel`, `onComplete`, `onRepeat`, `onState`
 
 Some options only pair with others, and the TypeScript types reject combinations that would do nothing: `from: 'pointer'` needs `fill` or `text`; `none` takes no `from` and no `done: 'flash'`; `glow` takes no `from`; `offset` needs `ring` or `underline`; `repeat` needs `trigger: 'complete'`. Elements that are `disabled` or `aria-disabled="true"` start no hold.

@@ -282,13 +282,24 @@ The built-in feedback reads these CSS variables, so you can tune it from your ow
 
 `color` (and `--hold-c`) takes any CSS color: `'#e11d48'`, `'rebeccapurple'`, `'oklch(0.63 0.24 17)'`, `'light-dark(#e11d48, #fb7185)'`, `'color-mix(in oklch, red, blue)'` or a variable, `'var(--brand)'`. Variables resolve where the element is, so one defined on any ancestor works, including on inputs and images (drawn in an overlay outside the element).
 
-With Tailwind, use its theme variables, or set `--hold-c` with a class:
+### Tailwind CSS
+
+With Tailwind v4, import the `hold-*` utility once, next to Tailwind:
+
+```css
+@import "tailwindcss";
+@import "holdin/tailwind.css";
+```
+
+Then set the hold color with a class, from any color in your theme (`red-500`, `primary`, `muted-foreground`, your own), with variants:
 
 ```tsx
-<Hold color="var(--color-rose-500)">                   {/* Tailwind v4 theme variable */}
-<button className="[--hold-c:var(--color-rose-500)]">  {/* the same, as a class */}
-<button className="[--hold-c:theme(colors.rose.500)]"> {/* Tailwind v3 */}
+<Hold>
+  <Button className="hold-primary dark:hold-white">Delete project</Button>
+</Hold>
 ```
+
+`hold-[#e11d48]` takes an arbitrary color. The `color` option works too, with a theme variable: `color="var(--color-primary)"`. On Tailwind v3, use an arbitrary property: `className="[--hold-c:theme(colors.rose.500)]"`.
 
 ## Styling it yourself
 
