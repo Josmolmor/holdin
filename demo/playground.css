@@ -264,8 +264,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 9px;
+  height: 24px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -280,12 +280,6 @@
     opacity: 0;
     transform: translateX(-4px);
   }
-}
-
-.pg-timeline li + li::before {
-  content: "→";
-  margin-inline: -2px 4px;
-  color: var(--muted);
 }
 
 .pg-timeline .num {
@@ -322,7 +316,8 @@
   background: none;
   padding: 0 4px 0 0;
   color: var(--muted);
-  font: 0.8125rem/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 0.8125rem/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
 }
 
 /* The path a hold will take, before the first one: faint until it runs. */

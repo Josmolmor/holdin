@@ -2,8 +2,7 @@
 
 .facts {
   max-width: 1100px;
-  margin: 0 auto 72px;
-  padding-top: 24px;
+  margin: 0 auto 48px;
 }
 
 /* Inline code stays in one piece: --hold-p must not break at its hyphens. */
@@ -23,6 +22,10 @@
   scrollbar-width: none;
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   cursor: grab;
+  /* The cards' positions are measured from here (offsetLeft). */
+  position: relative;
+  /* Room for the curve: cards at the edges grow up to 1.28× taller. */
+  padding-block: 20px;
 }
 
 .facts-viewport::-webkit-scrollbar {
@@ -34,10 +37,16 @@
   user-select: none;
 }
 
+/* The viewport's mask would clip its own focus ring, so the unmasked stage
+   around it draws the ring instead. */
 .facts-viewport:focus-visible {
+  outline: none;
+}
+
+.facts-stage:has(.facts-viewport:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 .facts-track {
@@ -61,6 +70,12 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+}
+
+/* Facts.tsx warps each card in view into a trapezoid, from its left-center
+   point, following one curve across the strip (taller toward the edges). */
+.fact {
+  transform-origin: 0 50%;
 }
 
 .fact-head {
@@ -121,7 +136,9 @@
   right: 8px;
 }
 
+/* Shown on hover, and while the strip has keyboard focus, as a cue that ← → move it. */
 .facts:hover .facts-arrow,
+.facts-stage:has(.facts-viewport:focus-visible) .facts-arrow,
 .facts-arrow:focus-visible {
   opacity: 1;
   transform: translateY(-50%);
@@ -147,5 +164,9 @@
 @media (max-width: 720px) {
   .facts-stage {
     margin-inline: -24px;
+  }
+  /* The curve is gentler here (about 1.1× at the edges), so it needs less room. */
+  .facts-viewport {
+    padding-block: 10px;
   }
 }
