@@ -19,7 +19,7 @@ Done means: `typecheck`, `build`, `size` and `test` pass. Run `test:matrix` when
 ## Layout
 
 - `src/core/machine.ts`: the press lifecycle as an explicit state machine (`NEXT` table). **Read this first.**
-- `src/core/hold.ts`: the engine. One capture listener on `window` blocks input on registered elements and replays it on completion. Every state change goes through `to()`; never assign `g.state` directly.
+- `src/core/hold.ts`: the engine. One capture listener on `window` blocks input on registered elements and replays it on completion. State transitions go through `to()` (`Gesture.state` is `readonly`).
 - `src/core/plugin.ts`: the `Feedback` and `DoneEffect` interfaces, the name registry and helpers (`overlay`, `backdrop`).
 - `src/core/types.ts`: options. Pairing rules live in the `FeedbackOptions` and `TriggerOptions` unions.
 - `src/extras/`: optional styles and effects (`underline`, `glow`, `text`, `check`, `tick`), kept out of the core for size.

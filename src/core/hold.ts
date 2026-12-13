@@ -13,8 +13,7 @@ interface Entry {
 /** One press, from pointerdown (or keydown) until everything it drew is gone. */
 interface Gesture {
   s: Entry
-  /** Where it is in its lifecycle: see machine.ts. Only `to()` changes it. */
-  state: HoldState
+  readonly state: HoldState
   key: boolean
   /** The original pointerdown or keydown, replayed on completion. */
   e: PointerEvent | KeyboardEvent
@@ -68,7 +67,7 @@ const PROPS = ['--hold-c', '--hold-r', '--hold-a', '--hold-g', '--hold-x', '--ho
 function to(g: Gesture, next: HoldState): boolean {
   const prev = g.state
   if (!NEXT[prev].includes(next)) return false
-  g.state = next
+  ;(g as { state: HoldState }).state = next
   const { el, o } = g.s
   if (registry.get(el)) {
     el.setAttribute('data-hold', COARSE[next])
