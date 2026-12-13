@@ -42,6 +42,7 @@ const state = (page: Page, id: string) =>
     p: +getComputedStyle(el).getPropertyValue('--hold-p'),
     style: (el.getAttribute('style') ?? '').replace(/\s/g, ''),
     popovers: document.querySelectorAll('[popover]').length,
+    childNodes: el.childNodes.length,
   }))
 
 for (const component of COMPONENTS)
@@ -63,6 +64,7 @@ for (const component of COMPONENTS)
               const clip = { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 }
               const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2]
               const rest = await page.screenshot({ clip })
+              const { childNodes } = await state(page, component)
 
               // 1. Early release: something is drawn, then the release style applies.
               await page.mouse.move(cx, cy)
@@ -70,6 +72,7 @@ for (const component of COMPONENTS)
               await page.waitForTimeout(DURATION * 0.35)
               const mid = await page.screenshot({ clip })
               const during = await state(page, component)
+              expect.soft(during.childNodes, 'NO-DOM: nothing inserted into the element').toBe(childNodes)
               await page.mouse.up()
               const justAfter = await state(page, component)
               if (feedback === 'none') {
@@ -87,6 +90,7 @@ for (const component of COMPONENTS)
               expect.soft(await state(page, component), 'CANCEL-CLEAN: nothing left after release').toMatchObject({
                 fx: null,
                 hold: 'idle',
+                childNodes,
               })
               expect.soft(await page.evaluate(() => window.mx.clicks), 'CANCEL-NOCLICK: no activation').toBe(0)
 
