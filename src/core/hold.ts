@@ -583,14 +583,18 @@ export function hold<D extends string = never>(el: HTMLElement, options: HoldOpt
     el.setAttribute('data-hold-state', 'idle')
   }
   const entry = s
-  label(entry)
+  const refresh = () => {
+    label(entry)
+    if (entry.o.disabled && active?.s === entry && live(active)) cleanup(active)
+  }
+  refresh()
   return {
     get state() {
       return active?.s === entry ? active.state : 'idle'
     },
     update(o) {
       entry.o = { ...defaults, ...(o as LooseOptions) }
-      label(entry)
+      refresh()
     },
     destroy() {
       if (registry.get(el) !== entry) return

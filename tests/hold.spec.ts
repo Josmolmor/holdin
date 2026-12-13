@@ -663,3 +663,13 @@ test('a frame painted without the animations shows nothing (no flash when a hold
   await page.mouse.up()
   expect(bare).toEqual({ fx: 'fill', opacity: '0' })
 })
+
+test('disabling stops pending completion', async ({ page }) => {
+  const btn = page.locator('#btn')
+  await btn.hover()
+  await page.mouse.down()
+  await page.evaluate(() => window.hold(document.querySelector<HTMLElement>('#btn')!, { duration: 400, disabled: true, onComplete: () => window.log.push('complete:btn') }))
+  await page.mouse.up()
+  await page.waitForTimeout(550)
+  expect(await page.evaluate(() => window.log.filter(s => s === 'complete:btn'))).toEqual([])
+})
