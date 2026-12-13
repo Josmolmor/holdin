@@ -221,6 +221,47 @@ test('release mode delivers the real, trusted click on release', async ({ page }
   expect(await log(page)).toEqual(['start:release', 'complete:release', 'click:release:trusted'])
 })
 
+test('extra touch points do not cancel an active hold or fire release mode early', async ({ page }) => {
+  const fireSecondary = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const init: PointerEventInit = {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: 99,
+        pointerType: 'touch',
+        isPrimary: false,
+        clientX: r.left + 5,
+        clientY: r.top + 5,
+      }
+      el.dispatchEvent(new PointerEvent('pointerdown', init))
+      el.dispatchEvent(new PointerEvent('pointerup', init))
+    })
+
+  // Mid-hold on a normal button: secondary pointerup must not cancel the primary hold.
+  const btnBox = await boxOf(page, '#btn')
+  await page.mouse.move(btnBox.x + 5, btnBox.y + 5)
+  await page.mouse.down()
+  await page.waitForTimeout(200)
+  await fireSecondary('#btn')
+  await page.waitForTimeout(400)
+  await page.mouse.up()
+  expect(await log(page)).toEqual(['start:btn', 'complete:btn', 'click:btn:synthetic'])
+
+  // Armed in release mode: secondary pointerup must not deliver completion early.
+  await page.evaluate(() => (window.log = []))
+  const relBox = await boxOf(page, '#release')
+  await page.mouse.move(relBox.x + 5, relBox.y + 5)
+  await page.mouse.down()
+  await page.waitForTimeout(600)
+  await fireSecondary('#release')
+  expect(await log(page)).toEqual(['start:release'])
+  await page.mouse.up()
+  await page.waitForTimeout(50)
+  expect(await log(page)).toEqual(['start:release', 'complete:release', 'click:release:trusted'])
+})
+
 test('replay: false only calls onComplete', async ({ page }) => {
   await press(page, '#custom', 600)
   expect(await log(page)).toEqual(['start:custom', 'complete:custom'])
