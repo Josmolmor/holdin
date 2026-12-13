@@ -9,7 +9,7 @@ Turn any button, link, menu trigger or form control into a **press-and-hold** in
 
 - **Works with any component.** It intercepts input before your framework sees it, then replays the original interaction when the hold completes. Components that act on `click`, `pointerdown` or keys behave as usual, including Radix and shadcn components and native links, checkboxes, `<details>` and `<select>`.
 - **Feedback that adapts on its own.** It draws in the element's own text color, clipped to its exact shape. It follows transforms, scrolling and layout, and adds no wrapper element.
-- **Small and fast.** About 4.3 kB brotli (extras are separate and tree-shaken), no dependencies, and one shared listener for the whole page. The timer *is* the animation (Web Animations API), so there's no per-frame JavaScript.
+- **Small and fast.** About 4.4 kB brotli (extras are separate and tree-shaken), no dependencies, and one shared listener for the whole page. The timer *is* the animation (Web Animations API), so there's no per-frame JavaScript.
 - **Pointer, touch and keyboard.** Hold Enter or Space; Escape cancels. Mobile long-press menus and text selection are suppressed.
 
 ```sh
@@ -153,7 +153,7 @@ ctrl.destroy() // undo everything
 | `done` | `'fade'` | Completion effect: `'fade'`, `'flash'` (a visible pulse before fading), or an effect such as `check` from `holdin/extras`. |
 | `cancel` | `'rewind'` | Early release: `'rewind'` runs back quickly; `'snap'` removes the feedback at once. |
 | `offset` | `4` (ring), `3` (underline) | Gap in pixels between the element and feedback drawn around it: `ring`, or `underline` from extras. Negative values pull it inward. |
-| `color` | adaptive | Feedback color. Feedback drawn on the element uses its text color. Feedback drawn around it (ring, underline, glow) uses its fill or text color, whichever stands out more against what's behind it. |
+| `color` | adaptive | Feedback color: any CSS color or `var(--…)` ([Colors](#colors)). By default, feedback drawn on the element uses its text color. Feedback drawn around it (ring, underline, glow) uses its fill or text color, whichever stands out more against what's behind it. |
 | `replay` | `true` | Replay the original interaction on completion. Set it to `false` when `onComplete` does the work. |
 | `disabled` | `false` | Turn the hold off; interactions pass straight through. Elements that are `disabled` or `aria-disabled="true"` start no hold either. |
 | `allowAssistiveClick` | `true` | Let clicks with `detail === 0` (from assistive technology or `element.click()`) through without a hold. |
@@ -276,6 +276,18 @@ The built-in feedback reads these CSS variables, so you can tune it from your ow
   --hold-opacity: 0.35;
   --hold-ring-width: 3px;
 }
+```
+
+### Colors
+
+`color` (and `--hold-c`) takes any CSS color: `'#e11d48'`, `'rebeccapurple'`, `'oklch(0.63 0.24 17)'`, `'light-dark(#e11d48, #fb7185)'`, `'color-mix(in oklch, red, blue)'` or a variable, `'var(--brand)'`. Variables resolve where the element is, so one defined on any ancestor works, including on inputs and images (drawn in an overlay outside the element).
+
+With Tailwind, use its theme variables, or set `--hold-c` with a class:
+
+```tsx
+<Hold color="var(--color-rose-500)">                   {/* Tailwind v4 theme variable */}
+<button className="[--hold-c:var(--color-rose-500)]">  {/* the same, as a class */}
+<button className="[--hold-c:theme(colors.rose.500)]"> {/* Tailwind v3 */}
 ```
 
 ## Styling it yourself

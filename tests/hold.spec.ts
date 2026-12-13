@@ -300,6 +300,25 @@ test('a sound file loads during the hold, and a broken one fails quietly', async
   expect((await log(page)).filter((l) => /^(play|pause)/.test(l))).toEqual(['pause:first', 'play:1', 'pause:1', 'play:2'])
 })
 
+test('the color reaches the overlay as the element resolves it', async ({ page }) => {
+  // Inputs draw in an overlay outside the element: a variable scoped to an
+  // ancestor, or --hold-c set on the element itself, must still apply.
+  for (const [id, color] of [['#in-var', 'rgb(0, 128, 0)'], ['#in-class', 'rgb(255, 0, 0)']] as const) {
+    const box = await boxOf(page, id)
+    await page.mouse.move(box.x + 10, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(300)
+    const drawn = await page.evaluate(() => {
+      const ov = document.querySelector<HTMLElement>('[popover]:popover-open')
+      return ov && getComputedStyle(ov, '::after').backgroundColor
+    })
+    await page.mouse.move(5, 5)
+    await page.mouse.up()
+    await page.waitForTimeout(300)
+    expect(drawn, id).toBe(color)
+  }
+})
+
 test('replay: false only calls onComplete', async ({ page }) => {
   await press(page, '#custom', 600)
   expect(await log(page)).toEqual(['start:custom', 'complete:custom'])

@@ -294,7 +294,10 @@ function animate(g: Gesture): Animation {
     el.setAttribute('data-hold-pos', '')
   }
   g.host = host
-  if (o.color) host.style.setProperty('--hold-c', o.color)
+  if (o.color) el.style.setProperty('--hold-c', o.color)
+  // The overlay lives outside the element: hand it the color as the element
+  // resolves it, so variables scoped to its ancestors and classes still apply.
+  if (g.ov) host.style.setProperty('--hold-c', cs.getPropertyValue('--hold-c'))
   if (o.offset != null) host.style.setProperty('--hold-ring-offset', o.offset + 'px')
   // Feedback drawn around the element (ring, and extras like underline and glow)
   // sits on whatever is behind it, so use the element's fill or text color,
@@ -497,10 +500,8 @@ function cleanup(g: Gesture): void {
   el.removeAttribute('data-hold-pos')
   el.removeAttribute('data-hold-text')
   if (g.ov) g.ov.remove()
-  else {
-    el.removeAttribute('data-hold-fx')
-    for (const p of PROPS) el.style.removeProperty(p)
-  }
+  else el.removeAttribute('data-hold-fx')
+  for (const p of PROPS) el.style.removeProperty(p)
   g.z.removeAttribute('data-hold-zone')
   // Settle progress listeners back at 0 after any hold that reported progress.
   if (started) g.s.o.onProgress?.(0, el)

@@ -97,7 +97,7 @@
     {
       "name": "core",
       "path": "dist/index.js",
-      "limit": "4.4 kB"
+      "limit": "4.5 kB"
     },
     {
       "name": "react",
@@ -106,7 +106,7 @@
       "ignore": [
         "react"
       ],
-      "limit": "4.7 kB"
+      "limit": "4.8 kB"
     },
     {
       "name": "vue",
@@ -114,12 +114,12 @@
       "ignore": [
         "vue"
       ],
-      "limit": "4.4 kB"
+      "limit": "4.5 kB"
     },
     {
       "name": "svelte",
       "path": "dist/svelte.js",
-      "limit": "4.4 kB"
+      "limit": "4.5 kB"
     },
     {
       "name": "solid",
@@ -127,17 +127,17 @@
       "ignore": [
         "solid-js"
       ],
-      "limit": "4.4 kB"
+      "limit": "4.5 kB"
     },
     {
       "name": "auto",
       "path": "dist/auto.js",
-      "limit": "4.9 kB"
+      "limit": "5 kB"
     },
     {
       "name": "element",
       "path": "dist/element.js",
-      "limit": "4.8 kB"
+      "limit": "4.9 kB"
     },
     {
       "name": "extras (all)",
