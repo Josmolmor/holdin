@@ -125,6 +125,8 @@ function handle(e: Event): void {
   const g = active
   const samePointer = () => !g!.key && (e as PointerEvent).pointerId === (g!.e as PointerEvent).pointerId
 
+  // Pointer holds need not move keyboard focus to the pressed element.
+  if (type === 'keydown' && (e as KeyboardEvent).key === 'Escape' && live(g)) return block(e), cancel(g)
   if (type === 'pointermove') {
     const p = e as PointerEvent
     if (live(g) && samePointer()) {
@@ -156,7 +158,6 @@ function handle(e: Event): void {
 
   if (type === 'keydown' || type === 'keyup') {
     const k = e as KeyboardEvent
-    if (k.key === 'Escape' && mine && live(g)) return block(e), cancel(g)
     if ((k.key !== 'Enter' && k.key !== ' ') || isText(k.target)) return
     block(e)
     if (type === 'keydown') {
