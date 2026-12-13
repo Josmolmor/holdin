@@ -15,9 +15,12 @@
 }
 
 /* A real scroller (wheel, swipe, drag), with no scrollbar and faded edges so
-   cards drift in and out instead of being cut off. */
+   cards drift in and out instead of being cut off. Horizontal only: with
+   overflow-x set, overflow-y would compute to auto, and the curved cards would
+   make the strip scroll up and down by a few pixels. */
 .facts-viewport {
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
@@ -25,7 +28,7 @@
   /* The cards' positions are measured from here (offsetLeft). */
   position: relative;
   /* Room for the curve: cards at the edges grow up to about 1.14× taller. */
-  padding-block: 12px;
+  padding-block: 16px;
 }
 
 .facts-viewport::-webkit-scrollbar {
