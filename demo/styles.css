@@ -183,6 +183,7 @@ kbd {
 
 .topbar-links {
   display: flex;
+  align-items: center;
   gap: 20px;
   font-size: 0.875rem;
 }
@@ -191,6 +192,20 @@ kbd {
   color: var(--muted);
   text-decoration: none;
   transition: color 150ms ease;
+}
+
+@media (max-width: 480px) {
+  .topbar-links {
+    gap: 14px;
+  }
+}
+
+.topbar-links .topbar-version {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font: 0.75rem/1.5 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1139,6 +1154,11 @@ footer {
 
 footer a {
   color: inherit;
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

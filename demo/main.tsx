@@ -15,8 +15,13 @@ import { CheckIcon, CopyIcon } from "./icons";
 import { useTimed } from "./machines";
 import { Headless } from "./Headless";
 import { Playground } from "./Playground";
+import { name, repository, version } from "../package.json";
 import "./styles.css";
 import "./playground.css";
+
+// From package.json at build time, so a release updates them.
+const NPM_URL = `https://www.npmjs.com/package/${name}/v/${version}`;
+const GITHUB_URL = repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
 
 const MANAGERS = {
   npm: "npm i holdin",
@@ -98,8 +103,12 @@ function Hero() {
           holdin
         </a>
         <span className="topbar-links">
-          <a href="#playground">Playground</a>
           <a href="#install">Install</a>
+          <a href="#playground">Playground</a>
+          <a href={GITHUB_URL} target="_blank">GitHub</a>
+          <a className="topbar-version" href={NPM_URL} target="_blank" aria-label={`${name} ${version} on npm`}>
+            v{version}
+          </a>
         </span>
       </nav>
 
@@ -484,8 +493,12 @@ function App() {
       <div className="landing">
         <Troubleshooting />
         <footer>
-          <span>MIT licensed</span>
-          <a href="https://molina.digital">molina.digital</a>
+          <span>MIT licensed · v{version}</span>
+          <span className="footer-links">
+            <a href={NPM_URL} target="_blank">npm</a>
+            <a href={GITHUB_URL} target="_blank">GitHub</a>
+            <a href="https://molina.digital" target="_blank">molina.digital</a>
+          </span>
         </footer>
       </div>
     </main>
