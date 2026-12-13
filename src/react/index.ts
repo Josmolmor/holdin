@@ -25,7 +25,7 @@ const REACT_19 = parseInt(version) >= 19
  * const ref = useHold({ duration: 1000 })
  * return <button ref={ref} onClick={remove}>Delete</button>
  */
-export function useHold<T extends HTMLElement = HTMLElement, D extends string = never>(
+export function useHold<T extends HTMLElement = HTMLElement, D extends string = string>(
   options: HoldOptions<D> = {},
 ): RefCallback<T> {
   const ctrl = useRef<HoldController | null>(null)

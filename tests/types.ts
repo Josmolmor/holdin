@@ -88,6 +88,8 @@ export function adaptersAndUpdates() {
   configure({ feedback: underline, from: 'top' })
 
   useHold({ feedback: underline, from: 'right', offset: 2 })
+  // An explicit element type leaves the direction unchecked rather than rejecting extras.
+  useHold<HTMLButtonElement>({ feedback: underline, from: 'right' })
   // @ts-expect-error -- glow has no direction
   useHold({ feedback: glow, from: 'top' })
   // @ts-expect-error -- underline runs left or right only
