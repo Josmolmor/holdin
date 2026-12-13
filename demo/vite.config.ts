@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
  * one place. Without it those are left out and the build says so. Also writes
  * robots.txt, llms.txt (demo/llms.txt) and llms-full.txt (the README).
  */
-function siteMeta(): Plugin {
+function siteMeta(version: string): Plugin {
   const pkg = JSON.parse(read('../package.json'))
   const site = (pkg.homepage as string | undefined)?.replace(/\/?$/, '/')
   return {
@@ -36,7 +36,7 @@ function siteMeta(): Plugin {
           programmingLanguage: 'TypeScript',
           runtimePlatform: 'Web browser',
           license: 'https://opensource.org/licenses/MIT',
-          version: pkg.version,
+          version,
         }
         return [
           { tag: 'link', attrs: { rel: 'canonical', href: site }, injectTo: 'head' },
@@ -64,14 +64,33 @@ function siteMeta(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), siteMeta()],
-  resolve: {
-    alias: [
-      { find: /^holdin\/(react|vue|svelte|solid|auto|element|extras)$/, replacement: src('$1/index.ts') },
-      { find: /^holdin$/, replacement: src('index.ts') },
-    ],
-  },
-  // Only the landing page ships. The test pages (fixture, frameworks, matrix)
-  // are served by the dev server, which is what the Playwright tests use.
+const pkg = JSON.parse(read('../package.json'))
+
+/**
+ * The version on npm. Every push to main deploys the site, the version commit
+ * included, minutes before the release job publishes it: package.json's version
+ * would link to a page npm doesn't have yet. Offline (or in dev), package.json's.
+ */
+async function published(): Promise<string> {
+  try {
+    const res = await fetch(`https://registry.npmjs.org/${pkg.name}/latest`, { signal: AbortSignal.timeout(5000) })
+    if (res.ok) return (await res.json()).version
+  } catch {}
+  return pkg.version
+}
+
+export default defineConfig(async ({ command }) => {
+  const version = command === 'build' ? await published() : pkg.version
+  return {
+    define: { __NPM_VERSION__: JSON.stringify(version) },
+    plugins: [react(), siteMeta(version)],
+    resolve: {
+      alias: [
+        { find: /^holdin\/(react|vue|svelte|solid|auto|element|extras)$/, replacement: src('$1/index.ts') },
+        { find: /^holdin$/, replacement: src('index.ts') },
+      ],
+    },
+    // Only the landing page ships. The test pages (fixture, frameworks, matrix)
+    // are served by the dev server, which is what the Playwright tests use.
+  }
 })

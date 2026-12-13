@@ -1,4 +1,4 @@
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Hold } from "holdin/react";
 import { Code, Segmented } from "./ui";
@@ -7,12 +7,31 @@ import { useTimed } from "./machines";
 import { Headless } from "./Headless";
 import { Playground } from "./Playground";
 import { Facts } from "./Facts";
-import { name, repository, version } from "../package.json";
+import { name, repository } from "../package.json";
 import "./styles.css";
 import "./playground.css";
 
-// From package.json at build time, so a release updates them.
-const NPM_URL = `https://www.npmjs.com/package/${name}/v/${version}`;
+// The version on npm, never one it doesn't have yet: the site deploys with each
+// version commit, minutes before the release publishes it. Built with the
+// version npm had then (see vite.config.ts), and updated here once a newer one
+// is out, without waiting for the next deploy.
+const latest: Promise<string | undefined> = import.meta.env.PROD
+  ? fetch(`https://registry.npmjs.org/${name}/latest`)
+      .then((r) => (r.ok ? r.json() : undefined))
+      .then((p) => p?.version, () => undefined)
+  : Promise.resolve(undefined);
+
+function useVersion(): string {
+  const [version, setVersion] = useState(__NPM_VERSION__);
+  useEffect(() => {
+    let live = true;
+    latest.then((v) => live && v && setVersion(v));
+    return () => void (live = false);
+  }, []);
+  return version;
+}
+
+const npmUrl = (version: string) => `https://www.npmjs.com/package/${name}/v/${version}`;
 const GITHUB_URL = repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
 
 const MANAGERS = {
@@ -88,6 +107,7 @@ function Install() {
 }
 
 function Hero() {
+  const version = useVersion();
   return (
     <header className="hero">
       <nav className="topbar">
@@ -98,7 +118,7 @@ function Hero() {
           <a href="#install">Install</a>
           <a href="#playground">Playground</a>
           <a href={GITHUB_URL} target="_blank">GitHub</a>
-          <a className="topbar-version" href={NPM_URL} target="_blank" aria-label={`${name} ${version} on npm`}>
+          <a className="topbar-version" href={npmUrl(version)} target="_blank" aria-label={`${name} ${version} on npm`}>
             v{version}
           </a>
         </span>
@@ -346,6 +366,7 @@ function Troubleshooting() {
 }
 
 function App() {
+  const version = useVersion();
   return (
     <main>
       <div className="landing">
@@ -372,7 +393,7 @@ function App() {
         <footer>
           <span>MIT licensed · v{version}</span>
           <span className="footer-links">
-            <a href={NPM_URL} target="_blank">npm</a>
+            <a href={npmUrl(version)} target="_blank">npm</a>
             <a href={GITHUB_URL} target="_blank">GitHub</a>
             <a href="https://molina.digital" target="_blank">molina.digital</a>
           </span>
