@@ -2,7 +2,7 @@
 
 .facts {
   max-width: 1100px;
-  margin: 0 auto 48px;
+  margin: 0 auto 56px;
 }
 
 /* Inline code stays in one piece: --hold-p must not break at its hyphens. */
@@ -24,8 +24,8 @@
   cursor: grab;
   /* The cards' positions are measured from here (offsetLeft). */
   position: relative;
-  /* Room for the curve: cards at the edges grow up to 1.28× taller. */
-  padding-block: 20px;
+  /* Room for the curve: cards at the edges grow up to about 1.14× taller. */
+  padding-block: 12px;
 }
 
 .facts-viewport::-webkit-scrollbar {
@@ -165,8 +165,8 @@
   .facts-stage {
     margin-inline: -24px;
   }
-  /* The curve is gentler here (about 1.1× at the edges), so it needs less room. */
+  /* A phone's strip is a small slice of the circle: nearly flat, little room needed. */
   .facts-viewport {
-    padding-block: 10px;
+    padding-block: 4px;
   }
 }

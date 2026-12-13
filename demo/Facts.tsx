@@ -95,32 +95,22 @@ const IDLE = 1500; // ms after the visitor's last scroll or drag before the drif
 const GLIDE = 320; // ms for an arrow's move to the next card
 
 /*
- * The curve: a card's height depends on where it sits across the strip, flat
- * through the middle and taller toward both edges, like the inside of a curved
- * screen. Widths and gaps never change. Each card becomes a trapezoid whose
- * left and right heights come from the same curve, so a card's outer edge is
- * exactly as tall as its neighbor's inner edge and the outline runs unbroken.
+ * The curve: the cards sit on the inside of a cylinder around the viewer.
+ * A card at angle φ from straight ahead is a little farther away, so it looks
+ * 1/cos φ taller; φ is its distance from the strip's center along the wall,
+ * divided by the radius. Widths and gaps never change. Each card becomes a
+ * trapezoid whose left and right heights come from the same curve, so a card's
+ * outer edge is exactly as tall as its neighbor's inner edge.
+ *
+ * RADIUS is the one dial: a bigger circle shows the same cards across a
+ * smaller angle, so the curve is subtler. 1100px gives about 1.14× at the
+ * edges of the widest strip (1100px wide), and a phone's strip, a small slice
+ * of the circle, comes out nearly flat (about 1.01×) on its own.
  */
 const GAP = 12; // px between cards, as in facts.css
-const FLAT = 0.16; // flat within this distance of the center, as a share of the width
-const GROW = 0.28; // extra height at the very edge: 1.28× there, on a strip 900px or wider
-/**
- * Height factor at position u (0 = left edge of the strip, 1 = right edge).
- * A narrow strip (a phone) shows a card or two, both near an edge, so its
- * curve is gentler: it scales with the strip's width up to 900px.
- */
-const heightAt = (u: number, width: number) => {
-  // 0 in the flat middle, 1 at the strip's edge, and still rising past it, so
-  // a card entering or leaving keeps its taller outer side instead of going
-  // flat against a ceiling (that part is hidden past the edge anyway). Capped
-  // where a 260px card is fully out, which keeps heights bounded.
-  const out = (0.5 + 260 / width - FLAT) / (0.5 - FLAT);
-  const s = Math.min(
-    Math.max((Math.abs(u - 0.5) - FLAT) / (0.5 - FLAT), 0),
-    out
-  );
-  return 1 + GROW * Math.min(1, width / 900) * s ** 1.5;
-};
+const RADIUS = 1100; // px: bigger is flatter
+/** Height factor at x px from the strip's center. Past the edges it keeps rising, so entering cards keep their shape. */
+const heightAt = (x: number) => 1 / Math.cos(Math.min(Math.abs(x) / RADIUS, 1.2));
 /**
  * The 2D perspective warp from a w-wide card to a trapezoid of the same width
  * with heights a (left) and b (right), around its left-center point:
@@ -207,8 +197,8 @@ export function Facts() {
         // Each side's height is taken at the middle of the gap beside it, so
         // neighbors' facing sides match exactly and the outline is unbroken.
         const t = warp(
-          heightAt((x - GAP / 2) / v, v),
-          heightAt((x + w + GAP / 2) / v, v),
+          heightAt(x - GAP / 2 - v / 2),
+          heightAt(x + w + GAP / 2 - v / 2),
           w
         );
         if (shaped.get(card) !== t)
