@@ -112,3 +112,29 @@ test('React: a child that swallows its ref gets a clear warning; a native elemen
   expect(await page.locator('#react-ok-btn').getAttribute('data-hold')).toBe('idle')
   expect(await page.locator('#broken').getAttribute('data-hold')).toBeNull()
 })
+
+test('HTML auto mode: an element moved out of a scoped root is let go', async ({ page }) => {
+  await call(page, 'stopAuto')
+  const states = await page.evaluate(async () => {
+    const root = document.createElement('div')
+    const b = document.createElement('button')
+    b.setAttribute('data-holdin', '')
+    root.append(b)
+    document.body.append(root)
+    const stop = (window as any).auto(root)
+    const before = b.getAttribute('data-hold')
+    document.body.append(b)
+    await new Promise((r) => setTimeout(r))
+    const after = b.getAttribute('data-hold')
+    stop()
+    return [before, after]
+  })
+  expect(states).toEqual(['idle', null])
+})
+
+test('React 19: <Hold> runs the cleanup its child’s callback ref returns', async ({ page }) => {
+  const refLog = () => page.evaluate(() => (window as any).refLog as string[])
+  await expect.poll(refLog).toEqual(['attach'])
+  await call(page, 'unmountCleanup')
+  await expect.poll(refLog).toEqual(['attach', 'cleanup'])
+})
