@@ -82,8 +82,13 @@ function mergeRefs<T>(a: RefCallback<T>, b: Ref<T> | undefined): RefCallback<T> 
   if (!b) return a
   return (el) => {
     a(el)
-    if (typeof b === 'function') b(el)
-    else (b as { current: T | null }).current = el
+    if (typeof b === 'function') {
+      const dispose = b(el)
+      if (REACT_19 && typeof dispose === 'function') return () => {
+        a(null)
+        dispose()
+      }
+    } else (b as { current: T | null }).current = el
   }
 }
 
