@@ -788,6 +788,42 @@
   outline-offset: 1px;
 }
 
+.sound-file-row {
+  display: flex;
+  gap: 6px;
+}
+
+.sound-file-row .bezier-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sound-file-pick {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.sound-file-pick:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sound-file-pick:hover {
+    border-color: var(--line-strong);
+  }
+}
+
 .bezier-input[aria-invalid="true"] {
   border-color: var(--danger);
 }

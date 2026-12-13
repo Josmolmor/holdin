@@ -109,9 +109,16 @@ interface Settings {
   offset?: number;
   color?: string;
   repeat: boolean;
-  sound: boolean;
+  sound: "off" | "tick" | "file";
+  /** The file for sound: "file"; kept while another is picked. */
+  soundUrl: string;
+  /** Set when the file was picked from the visitor's computer (soundUrl is then a blob: URL). */
+  soundName?: string;
   disabled: boolean;
 }
+
+/** A short chime served with the site, to try a sound file without hosting one. */
+const SOUND_FILE = "/sounds/done.wav";
 
 const INITIAL: Settings = {
   feedback: "fill",
@@ -125,7 +132,8 @@ const INITIAL: Settings = {
   duration: 1000,
   color: undefined,
   repeat: false,
-  sound: false,
+  sound: "off",
+  soundUrl: SOUND_FILE,
   disabled: false,
 };
 
@@ -163,7 +171,12 @@ function toOptions(s: Settings): HoldOptions {
     offset: s.offset,
     color: s.color,
     repeat: s.repeat,
-    sound: s.sound ? tick : undefined,
+    sound:
+      s.sound === "tick"
+        ? tick
+        : s.sound === "file"
+        ? s.soundUrl || undefined
+        : undefined,
   } as HoldOptions;
 }
 
@@ -200,13 +213,16 @@ function codeFor(target: Target, s: Settings) {
     s.done === "flash" && 'done="flash"',
     s.done === "check" && "done={check}",
     s.cancel !== "rewind" && `cancel="${s.cancel}"`,
-    s.sound && "sound={tick}",
+    s.sound === "tick" && "sound={tick}",
+    s.sound === "file" &&
+      s.soundUrl &&
+      `sound="${s.soundName ? `/sounds/${s.soundName}` : s.soundUrl}"`,
     s.color && `color="${s.color}"`,
   ].filter(Boolean);
   const extras = [
     IMPORTS[s.feedback],
     s.done === "check" && "check",
-    s.sound && "tick",
+    s.sound === "tick" && "tick",
   ].filter(Boolean);
   return `import { Hold } from 'holdin/react'
 ${extras.length ? `import { ${extras.join(", ")} } from 'holdin/extras'\n` : ""}
@@ -462,6 +478,55 @@ export function Playground() {
               options={["rewind", "snap"] as const}
               onChange={(cancel) => change({ cancel })}
             />
+            <Segmented
+              label="Sound"
+              value={s.sound}
+              options={["off", "tick", "file"] as const}
+              onChange={(sound) => change({ sound })}
+            />
+            {s.sound === "file" && (
+              <div className="sound-file">
+                <label className="sr-only" htmlFor="pg-sound-url">
+                  Sound file URL
+                </label>
+                <div className="sound-file-row">
+                  <input
+                    id="pg-sound-url"
+                    className="bezier-input"
+                    value={s.soundName ?? s.soundUrl}
+                    placeholder="https://example.com/done.mp3"
+                    spellCheck={false}
+                    aria-describedby="pg-sound-help"
+                    onChange={(e) =>
+                      change({ soundUrl: e.target.value, soundName: undefined })
+                    }
+                  />
+                  <label className="sound-file-pick">
+                    Choose file
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        if (s.soundName) URL.revokeObjectURL(s.soundUrl);
+                        change({
+                          soundUrl: URL.createObjectURL(file),
+                          soundName: file.name,
+                        });
+                      }}
+                    />
+                  </label>
+                </div>
+                <p id="pg-sound-help" className="field-help">
+                  {s.soundName
+                    ? "Playing from your computer, on this page only. In your app, put the file on your site and use its path, as in the code."
+                    : "An MP3, WAV, OGG or M4A file: a path on your site or a full https:// link. Or choose one from your computer to try it here."}
+                </p>
+              </div>
+            )}
             <div className="pg-toggles">
               <Toggle
                 label="Repeat while held"
@@ -473,11 +538,6 @@ export function Playground() {
                 checked={s.repeat}
                 disabled={s.trigger === "release"}
                 onChange={(repeat) => change({ repeat })}
-              />
-              <Toggle
-                label="Sound"
-                checked={s.sound}
-                onChange={(sound) => change({ sound })}
               />
               <Toggle
                 label="Disable hold"

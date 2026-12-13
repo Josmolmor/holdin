@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 
@@ -122,4 +123,46 @@ test('the playground: steps grow with the duration, and a custom curve is editab
   await expect(code).toContainText('easing="cubic-bezier(0.5, 0, 0.2, 1)"')
   await page.getByLabel('Curve values').fill('cubic-bezier(0.1, 0.2, 0.3, 0.4)')
   await expect(code).toContainText('easing="cubic-bezier(0.1, 0.2, 0.3, 0.4)"')
+})
+
+test('the playground: a sound file loads during the hold and plays on completion', async ({ page }) => {
+  const code = page.locator('#playground .code')
+  await page.getByRole('radio', { name: 'file', exact: true }).check({ force: true })
+  await expect(code).toContainText('sound="/sounds/done.wav"')
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play
+    ;(window as any).played = [] as string[]
+    HTMLMediaElement.prototype.play = function () {
+      ;(window as any).played.push(this.src.startsWith('blob:') ? 'blob' : new URL(this.src).pathname)
+      return play.call(this)
+    }
+  })
+  const loaded = page.waitForRequest('**/sounds/done.wav')
+  const button = page.locator('#playground').getByRole('button', { name: 'Delete project' })
+  await button.scrollIntoViewIfNeeded()
+  const box = (await button.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await loaded
+  await page.waitForTimeout(1200)
+  await page.mouse.up()
+  expect(await page.evaluate(() => (window as any).played)).toEqual(['/sounds/done.wav'])
+  // A visitor's own file goes into the code as typed.
+  await page.getByLabel('Sound file URL').fill('https://example.com/ding.mp3')
+  await expect(code).toContainText('sound="https://example.com/ding.mp3"')
+  // A file from their computer plays from memory; the code shows it as a path on their site.
+  await page.locator('.sound-file-pick input[type=file]').setInputFiles({
+    name: 'ding.wav',
+    mimeType: 'audio/wav',
+    buffer: readFileSync(new URL('../demo/public/sounds/done.wav', import.meta.url)),
+  })
+  await expect(page.getByLabel('Sound file URL')).toHaveValue('ding.wav')
+  await expect(code).toContainText('sound="/sounds/ding.wav"')
+  await button.scrollIntoViewIfNeeded()
+  const again = (await button.boundingBox())!
+  await page.mouse.move(again.x + again.width / 2, again.y + again.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(1200)
+  await page.mouse.up()
+  expect(await page.evaluate(() => (window as any).played)).toEqual(['/sounds/done.wav', 'blob'])
 })
