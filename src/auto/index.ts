@@ -36,12 +36,16 @@ export function auto(root: ParentNode = document): () => void {
   }
   scan(root as Node)
   const observer = new MutationObserver((records) => {
+    const changed = new Set<HTMLElement>()
+    let removed = false
     for (const r of records) {
-      if (r.type === 'attributes') sync(r.target as HTMLElement)
+      if (r.type === 'attributes') changed.add(r.target as HTMLElement)
       r.addedNodes.forEach(scan)
-      // Removed subtrees: drop any controller whose element left the document.
-      if (r.removedNodes.length) for (const el of [...ctrls.keys()]) if (!el.isConnected) sync(el)
+      if (r.removedNodes.length) removed = true
     }
+    changed.forEach(sync)
+    // Sweep once per delivery, even for thousands of separate removals.
+    if (removed) for (const el of ctrls.keys()) if (!el.isConnected) sync(el)
   })
   // Only our own attributes: holdin writes others (data-hold, aria-description)
   // on these elements, and watching those would loop.
