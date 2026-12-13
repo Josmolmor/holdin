@@ -1,0 +1,47 @@
+name: Bug report
+description: A hold that doesn't do what you expect.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The element you held, the options you passed, and the steps. A link to a sandbox or the playground settings helps most.
+      render: tsx
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: holdin version
+      placeholder: "0.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How you use it
+      options:
+        - React (<Hold> or useHold)
+        - Vue
+        - Svelte
+        - Solid
+        - Plain HTML (auto)
+        - Web component (<hold-in>)
+        - Vanilla (hold())
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 140 on macOS, Safari on iPhone 15…
+    validations:
+      required: true
