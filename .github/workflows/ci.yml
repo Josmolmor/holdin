@@ -22,9 +22,15 @@ jobs:
       - run: pnpm test
 
   # Every visual combination of component, feedback, curve, trigger, completion
-  # effect and release style: slow, so it runs as its own job.
+  # effect and release style: slow, so it runs as its own job, split across
+  # four runners. More workers on one runner would be faster too, but these
+  # tests time animations and screenshot them mid-hold: they need the CPU.
   matrix:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,4 +40,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:matrix
+      - run: pnpm test:matrix --shard=${{ matrix.shard }}/4
